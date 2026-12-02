@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy LendingProtocol — LitVM Testnet</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<style>
+  :root{--bg:#0a0c0e;--card:#14181c;--card2:#1a1f24;--line:#232a30;--txt:#e8ecee;--mut:#9aa7ae;--acc:#2dd4bf;--acc2:#22d3ee;--warn:#f59e0b;--bad:#f87171;--ok:#34d399}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px 64px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:.2px}
+  .sub{color:var(--mut);margin:0 0 24px;font-size:15px;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px}
+  .warn{border-color:#3a2c10;background:#171307}
+  .warn b{color:var(--warn)}
+  .step{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--acc2)}
+  .step.done .num{background:#0c2b26;color:var(--ok);border-color:#134e45}
+  .step h3{margin:4px 0 4px;font-size:16px}
+  .step p{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.55}
+  button{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04211d;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  button.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .st{font-size:13px;margin-top:8px;color:var(--mut);word-break:break-all;line-height:1.5}
+  .st a{color:var(--acc2)}
+  .st.err{color:var(--bad)}
+  .st.good{color:var(--ok)}
+  code{background:#0d1114;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td{padding:7px 4px;border-bottom:1px solid var(--line);word-break:break-all}
+  td:first-child{color:var(--mut);white-space:nowrap;padding-right:12px}
+  .hidden{display:none}
+  .bal{font-size:14px;color:var(--mut);margin-top:8px}
+  .bal b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Deploy LendingProtocol</h1>
+  <p class="sub">LitVM testnet (LiteForge, chain 4441) — 5 tanda tangan dari wallet HP, tanpa install apa-apa. Semua token di sini token tes, tidak ada nilai uangnya.</p>
+
+  <div class="card warn">
+    <p style="margin:0;line-height:1.6"><b>Sebelum mulai:</b> pakai wallet khusus testnet yang pegang zkLTC (saldo ±100 zkLTC Bos besar cukup — yang kepakai 5 zkLTC buat seed likuiditas, bisa ditarik lagi, plus gas receh). Halaman ini <b>tidak pernah</b> minta seed phrase atau private key — kalau ada yang minta, itu penipuan, tutup halamannya. Buka halaman ini dari browser di dalam aplikasi wallet (MetaMask/OKX/Rabby) supaya tombol connect-nya jalan.</p>
+  </div>
+
+  <div class="card">
+    <div class="step" id="s0">
+      <div class="num">0</div>
+      <div style="flex:1">
+        <h3>Connect wallet + jaringan LitVM</h3>
+        <p>Sambungkan wallet, halaman ini akan minta pindah/tambah jaringan LitVM LiteForge (chain 4441) kalau belum ada.</p>
+        <button id="bConnect">Connect Wallet</button>
+        <div class="bal hidden" id="balInfo"></div>
+        <div class="st" id="st0"></div>
+      </div>
+    </div>
+
+    <div class="step" id="s1">
+      <div class="num">1</div>
+      <div style="flex:1">
+        <h3>Deploy core (oracle + risk engine)</h3>
+        <p>Tanda tangan 1: deploy FactoryCore — isinya price oracle, model bunga, dan Comptroller (risk engine).</p>
+        <button id="b1" disabled>Deploy Core</button>
+        <div class="st" id="st1"></div>
+      </div>
+    </div>
+
+    <div class="step" id="s2">
+      <div class="num">2</div>
+      <div style="flex:1">
+        <h3>Deploy markets + token tes</h3>
+        <p>Tanda tangan 2: deploy 4 market (zkLTC, tUSD, tETH, tBTC) + token tesnya. Transaksi ini sekalian kirim 5 zkLTC buat seed likuiditas market zkLTC.</p>
+        <button id="b2" disabled>Deploy Markets (5 zkLTC seed)</button>
+        <div class="st" id="st2"></div>
+      </div>
+    </div>
+
+    <div class="step" id="s3">
+      <div class="num">3</div>
+      <div style="flex:1">
+        <h3>Konfigurasi + seeding likuiditas</h3>
+        <p>Tanda tangan 3: pasang harga, list 4 market, set collateral factor &amp; borrow cap, lalu supply likuiditas awal (100.000 tUSD, 50 tETH, 5 tBTC, 5 zkLTC). Saham seed-nya masuk ke wallet Bos besar.</p>
+        <button id="b3" disabled>Konfigurasi + Seed</button>
+        <div class="st" id="st3"></div>
+      </div>
+    </div>
+
+    <div class="step" id="s4">
+      <div class="num">4</div>
+      <div style="flex:1">
+        <h3>Ambil alih kepemilikan (2 tanda tangan)</h3>
+        <p>Tanda tangan 4 &amp; 5: acceptOwnership di Comptroller lalu di Oracle. Sesudah ini Bos besar admin penuh protokolnya — factory tidak pegang apa-apa lagi.</p>
+        <button id="b4" disabled>Accept Comptroller</button>
+        <div class="st" id="st4"></div>
+        <button id="b5" disabled style="margin-top:10px">Accept Oracle</button>
+        <div class="st" id="st5"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h3 style="margin:0 0 12px">Selesai — alamat kontrak</h3>
+    <table id="addrTable"></table>
+    <button class="ghost" id="bCopy" style="margin-top:16px">Copy semua alamat (JSON)</button>
+    <div class="st" id="stCopy"></div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6;margin:16px 0 0">Langkah berikutnya: kirim alamat-alamat ini ke Muse di chat — UI demo langsung disambungkan ke kontrak beneran ini, terus kita submit ke direktori LiteForge. Satu kewajiban admin: harga oracle harus di-refresh minimal seminggu sekali (lewat 7 hari, borrow &amp; likuidasi pause otomatis; repay tetap jalan). Muse bisa ingatkan + siapkan transaksinya.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">Kalau ada langkah yang gagal</h3>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6;margin:0">Jangan ulang dari awal — halaman ini ingat progresnya (alamat tersimpan di browser ini). Screenshot pesan error-nya dan kirim ke Muse. Gas per langkah terukur: ±4,8 jt / 12,8 jt / 1,5 jt / 40 rb / 40 rb — batas gas chain ini 32 jt, jadi semua muat. Kalau wallet menolak karena gas, screenshot juga, jangan naikkan gas limit manual tanpa arahan.</p>
+  </div>
+</div>
+
+<script>
+const CORE_BYTECODE = "__CORE_BYTECODE__";
+const MARKETS_BYTECODE = "__MARKETS_BYTECODE__";
+const CORE_ABI = ["constructor()","function comptroller() view returns (address)","function oracle() view returns (address)","function rateModel() view returns (address)","function configured() view returns (bool)","function configureAndSeed(address)"];
+const MARKETS_ABI = ["constructor(address) payable","function wzkltc() view returns (address)","function tUSD() view returns (address)","function tETH() view returns (address)","function tBTC() view returns (address)","function mZKLTC() view returns (address)","function mUSD() view returns (address)","function mETH() view returns (address)","function mBTC() view returns (address)","function seeded() view returns (bool)"];
+const OWNABLE_ABI = ["function owner() view returns (address)","function pendingOwner() view returns (address)","function acceptOwnership()"];
+const EXPLORER = "https://explorer.testnet.liteforge.zeeve.net";
+const CHAIN = { chainId:"0x1159", chainName:"LitVM LiteForge", nativeCurrency:{name:"zkLTC",symbol:"zkLTC",decimals:18}, rpcUrls:["https://rpc.testnet.liteforge.zeeve.net/"], blockExplorerUrls:[EXPLORER+"/"] };
+
+let provider, signer, account;
+const $ = id => document.getElementById(id);
+const store = { get:k=>localStorage.getItem("lp_"+k), set:(k,v)=>localStorage.setItem("lp_"+k,v) };
+function txLink(h){ return `<a href="${EXPLORER}/tx/${h}" target="_blank" rel="noopener">${h.slice(0,18)}…</a>`; }
+function addrLink(a){ return `<a href="${EXPLORER}/address/${a}" target="_blank" rel="noopener">${a}</a>`; }
+function setSt(id,msg,cls){ const el=$(id); el.innerHTML=msg; el.className="st"+(cls?" "+cls:""); }
+function done(stepId){ $(stepId).classList.add("done"); }
+function errText(e){ return (e && (e.shortMessage||e.reason||e.message)) ? String(e.shortMessage||e.reason||e.message).slice(0,300) : "error tidak dikenal"; }
+
+async function ensureChain(){
+  try{ await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN.chainId}]}); }
+  catch(e){ if(e.code===4902){ await window.ethereum.request({method:"wallet_addEthereumChain",params:[CHAIN]}); } else throw e; }
+}
+
+async function refreshState(){
+  const coreAddr = store.get("core"), mAddr = store.get("markets");
+  $("b1").disabled = !signer || !!coreAddr;
+  $("b2").disabled = !signer || !coreAddr || !!mAddr;
+  $("b3").disabled = true; $("b4").disabled = true; $("b5").disabled = true;
+  if(coreAddr){ done("s1"); setSt("st1","Core: "+addrLink(coreAddr),"good"); }
+  if(mAddr){ done("s2"); setSt("st2","Markets: "+addrLink(mAddr),"good"); }
+  if(!signer || !coreAddr || !mAddr) return;
+  const core = new ethers.Contract(coreAddr, CORE_ABI, signer);
+  const configured = await core.configured();
+  if(!configured){ $("b3").disabled=false; return; }
+  done("s3"); setSt("st3","Konfigurasi + seeding sudah jalan.","good");
+  const comp = new ethers.Contract(await core.comptroller(), OWNABLE_ABI, signer);
+  const orc = new ethers.Contract(await core.oracle(), OWNABLE_ABI, signer);
+  const compOwner = await comp.owner(), orcOwner = await orc.owner();
+  if(compOwner.toLowerCase()!==account.toLowerCase()){ $("b4").disabled=false; }
+  else { setSt("st4","Comptroller sudah milik wallet ini.","good"); }
+  if(orcOwner.toLowerCase()!==account.toLowerCase()){ $("b5").disabled=false; }
+  else { setSt("st5","Oracle sudah milik wallet ini.","good"); }
+  if(compOwner.toLowerCase()===account.toLowerCase() && orcOwner.toLowerCase()===account.toLowerCase()){
+    done("s4"); await showResult(core);
+  }
+}
+
+async function showResult(core){
+  const mf = new ethers.Contract(store.get("markets"), MARKETS_ABI, signer);
+  const rows = [
+    ["FactoryCore", store.get("core")],["FactoryMarkets", store.get("markets")],
+    ["Comptroller", await core.comptroller()],["SimplePriceOracle", await core.oracle()],
+    ["JumpRateModel", await core.rateModel()],
+    ["WzkLTC", await mf.wzkltc()],["tUSD", await mf.tUSD()],["tETH", await mf.tETH()],["tBTC", await mf.tBTC()],
+    ["Market zkLTC", await mf.mZKLTC()],["Market tUSD", await mf.mUSD()],["Market tETH", await mf.mETH()],["Market tBTC", await mf.mBTC()]
+  ];
+  $("addrTable").innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${addrLink(r[1])}</td></tr>`).join("");
+  $("resultCard").classList.remove("hidden");
+  $("bCopy").onclick = async ()=>{
+    const obj = {}; rows.forEach(r=>obj[r[0]]=r[1]);
+    try{ await navigator.clipboard.writeText(JSON.stringify(obj,null,2)); setSt("stCopy","Tercopy — paste ke chat Muse.","good"); }
+    catch(e){ setSt("stCopy","Copy gagal, screenshot tabel ini saja.","err"); }
+  };
+}
+
+$("bConnect").onclick = async ()=>{
+  try{
+    if(!window.ethereum){ setSt("st0","Wallet tidak terdeteksi. Buka halaman ini dari browser di dalam aplikasi wallet (MetaMask/OKX/Rabby).","err"); return; }
+    await ensureChain();
+    provider = new ethers.BrowserProvider(window.ethereum);
+    signer = await provider.getSigner();
+    account = await signer.getAddress();
+    const bal = await provider.getBalance(account);
+    $("balInfo").classList.remove("hidden");
+    $("balInfo").innerHTML = `Wallet: <b>${account}</b><br>Saldo: <b>${ethers.formatEther(bal)} zkLTC</b>` + (bal < ethers.parseEther("5.2") ? `<br><span style="color:var(--warn)">Saldo di bawah 5,2 zkLTC — seed 5 zkLTC + gas butuh segitu. Klaim faucet dulu atau pakai wallet yang pegang 100 zkLTC.</span>` : "");
+    setSt("st0","Terhubung di jaringan LitVM LiteForge.","good"); done("s0");
+    await refreshState();
+  }catch(e){ setSt("st0","Gagal connect: "+errText(e),"err"); }
+};
+
+$("b1").onclick = async ()=>{
+  try{
+    $("b1").disabled=true; setSt("st1","Menunggu tanda tangan di wallet…");
+    const f = new ethers.ContractFactory(CORE_ABI, CORE_BYTECODE, signer);
+    const c = await f.deploy(); setSt("st1","Tx terkirim: "+txLink(c.deploymentTransaction().hash)+" — menunggu konfirmasi…");
+    await c.waitForDeployment(); store.set("core", await c.getAddress());
+    await refreshState();
+  }catch(e){ setSt("st1","Gagal: "+errText(e)+" — screenshot ini ke Muse.","err"); $("b1").disabled=false; }
+};
+
+$("b2").onclick = async ()=>{
+  try{
+    $("b2").disabled=true; setSt("st2","Menunggu tanda tangan di wallet…");
+    const f = new ethers.ContractFactory(MARKETS_ABI, MARKETS_BYTECODE, signer);
+    const c = await f.deploy(store.get("core"), {value: ethers.parseEther("5")});
+    setSt("st2","Tx terkirim: "+txLink(c.deploymentTransaction().hash)+" — menunggu konfirmasi…");
+    await c.waitForDeployment(); store.set("markets", await c.getAddress());
+    await refreshState();
+  }catch(e){ setSt("st2","Gagal: "+errText(e)+" — screenshot ini ke Muse.","err"); $("b2").disabled=false; }
+};
+
+$("b3").onclick = async ()=>{
+  try{
+    $("b3").disabled=true; setSt("st3","Menunggu tanda tangan di wallet…");
+    const core = new ethers.Contract(store.get("core"), CORE_ABI, signer);
+    const tx = await core.configureAndSeed(store.get("markets"));
+    setSt("st3","Tx terkirim: "+txLink(tx.hash)+" — menunggu konfirmasi…");
+    await tx.wait(); await refreshState();
+  }catch(e){ setSt("st3","Gagal: "+errText(e)+" — screenshot ini ke Muse.","err"); $("b3").disabled=false; }
+};
+
+async function accept(which, btnId, stId){
+  try{
+    $(btnId).disabled=true; setSt(stId,"Menunggu tanda tangan di wallet…");
+    const core = new ethers.Contract(store.get("core"), CORE_ABI, signer);
+    const target = which==="comp" ? await core.comptroller() : await core.oracle();
+    const c = new ethers.Contract(target, OWNABLE_ABI, signer);
+    const tx = await c.acceptOwnership();
+    setSt(stId,"Tx terkirim: "+txLink(tx.hash)+" — menunggu konfirmasi…");
+    await tx.wait(); await refreshState();
+  }catch(e){ setSt(stId,"Gagal: "+errText(e)+" — screenshot ini ke Muse.","err"); $(btnId).disabled=false; }
+}
+$("b4").onclick = ()=>accept("comp","b4","st4");
+$("b5").onclick = ()=>accept("orc","b5","st5");
+</script>
+</body>
+</html>
