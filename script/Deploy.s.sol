@@ -27,10 +27,10 @@ contract Deploy is Script {
     uint256 internal constant RESERVE_FACTOR = 0.1e18;
 
     // Testnet starting prices (USD, 1e18-scaled). Update to near-market values at deploy time.
-    uint256 internal constant PRICE_ZKLTC = 100e18;
+    uint256 internal constant PRICE_ZKLTC = 32e18;
     uint256 internal constant PRICE_USD = 1e18;
-    uint256 internal constant PRICE_ETH = 3_000e18;
-    uint256 internal constant PRICE_BTC = 100_000e18;
+    uint256 internal constant PRICE_ETH = 1_300e18;
+    uint256 internal constant PRICE_BTC = 43_000e18;
 
     struct Deployment {
         SimplePriceOracle oracle;

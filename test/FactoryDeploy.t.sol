@@ -64,7 +64,9 @@ contract FactoryDeployTest is Test {
     function test_PricesLive() public view {
         SimplePriceOracle oracle = core.oracle();
         assertEq(oracle.getUnderlyingPrice(address(marketsF.mUSD())), 1e18);
-        assertEq(oracle.getUnderlyingPrice(address(marketsF.mZKLTC())), 100e18);
+        assertEq(oracle.getUnderlyingPrice(address(marketsF.mZKLTC())), 32e18);
+        assertEq(oracle.getUnderlyingPrice(address(marketsF.mETH())), 1_300e18);
+        assertEq(oracle.getUnderlyingPrice(address(marketsF.mBTC())), 43_000e18);
     }
 
     function test_ConfigureOnlyOnceAndOnlyDeployer() public {
