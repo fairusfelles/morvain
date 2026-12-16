@@ -1,0 +1,2359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230b0f16%27%2F%3E%3Cpath%20transform%3D%27translate%281.9%201.9%29%20scale%280.88%29%27%20fill%3D%27%23eef1f8%27%20d%3D%27M2%201.5h13.5v1.6a1.6%201.6%200%200%201-1.6%201.6H3.6A1.6%201.6%200%200%201%202%203.1ZM3.4%205.5h10.7v1.1a1.4%201.4%200%200%201-1.4%201.4H4.8A1.4%201.4%200%200%201%203.4%206.6ZM3.8%208.8h2.5V22H3.8ZM7.5%208.8h2.5V22H7.5ZM11.2%208.8h2.5V22h-2.5ZM3.4%2024.2v-.4a1.2%201.2%200%200%201%201.2-1.2h8.3a1.2%201.2%200%200%201%201.2%201.2v.4ZM2.7%2026.4v-.4a1.2%201.2%200%200%201%201.2-1.2h9.7a1.2%201.2%200%200%201%201.2%201.2v.4ZM2%2027h13.5v1.8H2ZM16.3%2019.8h9.5v2.4h-9.5ZM16.3%2023.1h9.5v2.4h-9.5ZM16.3%2026.4h9.5v2.4h-9.5ZM26.6%2020.6h1.4V28h-1.4ZM28.6%2018.8h1.8v10.8h-1.8Z%27%2F%3E%3C%2Fsvg%3E" />
+    <title>Leander — LitVM Lending</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #05070d;
+        --card: #12161f;
+        --card-2: #171c28;
+        --inset: #0b0f16;
+        --line: #2c3850;
+        --line-2: #33405c;
+        --ink: #ffffff;
+        --ink-2: #c3cee3;
+        --ink-3: #8494b3;
+        --blue: #0b5cff;
+        --blue-deep: #7aa7ff;
+        --cyan: #00d5ff;
+        --violet: #4d8dff;
+        --grad: linear-gradient(92deg, #0057ff 0%, #0b5cff 48%, #00d5ff 100%);
+        --safe: #2ee6a8;
+        --safe-bg: #0d2b21;
+        --amber: #ffb02e;
+        --amber-bg: #2e2308;
+        --orange: #ff8a3d;
+        --red: #ff5a68;
+        --red-bg: #2a1216;
+        --radius: 18px;
+        --ease-out: cubic-bezier(.22, 1, .36, 1);
+        --shadow: 0 20px 44px -18px rgba(0, 0, 0, .75), 0 2px 10px -3px rgba(0, 0, 0, .5);
+        --shadow-sm: 0 10px 24px -12px rgba(0, 0, 0, .65);
+        --glow-blue: 0 12px 32px -8px rgba(11, 92, 255, .7);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(900px 420px at 85% -120px, rgba(11, 92, 255, .24), transparent 62%),
+          radial-gradient(760px 420px at -10% 60px, rgba(0, 213, 255, .10), transparent 60%),
+          linear-gradient(180deg, #080b13 0, var(--bg) 420px);
+        background-attachment: fixed;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
+      }
+      ::selection { background: rgba(11, 92, 255, .85); color: #fff; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+      button { font-family: inherit; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+      [hidden] { display: none !important; }
+
+      /* ---------- Top header (Euler-style, no sidebar) ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(6, 8, 14, .85);
+        backdrop-filter: blur(16px) saturate(1.3);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-in {
+        max-width: 1180px; margin: 0 auto; padding: 0 22px;
+        min-height: 64px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+      .brand-mark { display: grid; place-items: center; flex: none; }
+      .brand-name { font-weight: 800; font-size: 1.12rem; letter-spacing: .02em; line-height: 1; color: var(--ink); }
+      .brand-name i { font-style: normal; color: var(--cyan); }
+      .brand-sub { display: block; font-size: .6rem; font-weight: 700; letter-spacing: .26em; color: var(--ink-3); margin-top: 4px; text-transform: uppercase; }
+      .mainnav { display: flex; align-items: center; gap: 4px; margin: 0 auto; background: var(--inset); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+      .mainnav button {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 0; background: transparent; border-radius: 999px; padding: 7px 15px;
+        font-weight: 700; font-size: .86rem; color: var(--ink-2); min-height: 2.1rem;
+        transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+      }
+      .mainnav button svg { flex: none; }
+      .mainnav button:hover { color: var(--blue-deep); }
+      .mainnav button[aria-selected="true"] { background: var(--grad); color: #fff; box-shadow: var(--glow-blue); }
+      .head-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+      .net-pill {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: var(--card-2); color: var(--ink-2);
+        border: 1px solid var(--line-2);
+        font-size: .76rem; font-weight: 700; padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+      }
+      .net-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 8px rgba(46, 230, 168, .8); }
+      .faucet-btn {
+        background: var(--blue); border: 1px solid var(--blue); color: #fff; box-shadow: var(--glow-blue);
+        border-radius: 999px; padding: 8px 15px; font-weight: 800; font-size: .84rem;
+        transition: transform .16s var(--ease-out), background .16s ease, box-shadow .16s ease;
+      }
+      .faucet-btn:hover { background: #2f7bff; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+      .faucet-btn:active { transform: scale(.97); }
+      .wallet-btn {
+        display: inline-flex; align-items: center; gap: 9px;
+        background: var(--grad); color: #fff; border: 0; border-radius: 999px;
+        padding: 9px 17px; font-weight: 800; font-size: .85rem; box-shadow: var(--glow-blue);
+        transition: transform .16s var(--ease-out), box-shadow .16s ease, filter .16s ease;
+      }
+      .wallet-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+      .wallet-btn:active { transform: scale(.97); }
+      .wallet-btn .dot { width: 8px; height: 8px; border-radius: 50%; background: #5cf2b8; box-shadow: 0 0 8px rgba(92, 242, 184, .95); }
+
+      /* ---------- Page scaffold ---------- */
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 22px 84px; }
+      .page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+      .page-ic {
+        width: 54px; height: 54px; border-radius: 14px; flex: none; display: grid; place-items: center;
+        background: linear-gradient(150deg, #0b5cff, #00d5ff);
+        border: 1px solid rgba(0, 213, 255, .55); color: #fff;
+        box-shadow: 0 0 0 3px rgba(11, 92, 255, .22), 0 14px 30px -10px rgba(11, 92, 255, .8), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .page-head h1 { margin: 0; font-size: 1.85rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1.08; }
+      .page-head p { margin: 5px 0 0; color: var(--ink-3); font-size: .94rem; font-weight: 500; }
+      .page-head .head-right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 12px; background: var(--card-2);
+      }
+      .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); flex: none; box-shadow: 0 0 7px rgba(0, 213, 255, .9); }
+      .chip.warn { color: var(--amber); border-color: #6b5518; background: var(--amber-bg); }
+      .chip.warn i { background: var(--amber); box-shadow: 0 0 7px rgba(255, 176, 46, .8); }
+
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .card-h { padding: 18px 20px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .card-h h2 { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+      .card-h .tag { font-size: .68rem; font-weight: 700; color: var(--blue-deep); background: #12264d; border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+      .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }
+      .kv .k { color: var(--ink-3); font-size: .88rem; font-weight: 600; }
+      .kv .v { font-weight: 700; font-size: .95rem; text-align: right; color: var(--ink); }
+      .kv .v small { color: var(--ink-3); font-weight: 600; }
+
+      /* ---------- Portfolio summary cards ---------- */
+      .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+      .sum-card { padding: 20px 22px 14px; }
+      .sum-card h2 { margin: 0 0 12px; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+      .big-apy { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+      .big-apy .n {
+        font-size: 3rem; font-weight: 800; letter-spacing: -.03em; line-height: 1;
+        color: var(--blue); text-shadow: 0 0 24px rgba(0, 213, 255, .35); font-variant-numeric: tabular-nums;
+      }
+      .big-apy .lbl { font-size: .8rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .1em; }
+      .roe-line { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+      .roe-line .k { color: var(--ink-3); font-size: .86rem; font-weight: 600; }
+      .roe-line .v { font-size: 1.25rem; font-weight: 800; color: var(--cyan); margin-left: auto; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(0, 213, 255, .3); }
+      .sum-note { font-size: .8rem; color: var(--ink-3); line-height: 1.55; margin-top: 10px; }
+
+      /* Segmented underline tabs */
+      .utabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 22px; overflow-x: auto; scrollbar-width: none; }
+      .utabs::-webkit-scrollbar { display: none; }
+      .utabs button {
+        border: 0; background: transparent; padding: 10px 14px; font-weight: 700; font-size: .92rem; color: var(--ink-3);
+        border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; min-height: 2.4rem;
+        transition: color .15s ease, border-color .15s ease;
+      }
+      .utabs button:hover { color: var(--blue-deep); }
+      .utabs button[aria-selected="true"] { color: var(--blue-deep); border-bottom-color: var(--blue); }
+      .tabpane { padding-top: 20px; }
+
+      /* ---------- Position / gauge ---------- */
+      .pos-grid { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+      .gauge-card { padding: 20px 22px 22px; }
+      .gauge-wrap { position: relative; max-width: 280px; margin: 0 auto; }
+      .gauge { display: block; width: 100%; height: auto; }
+      .gauge-bg { fill: none; stroke: #232b3d; stroke-width: 9; stroke-linecap: round; }
+      .gauge-arc {
+        fill: none; stroke: var(--line-2); stroke-width: 9; stroke-linecap: round;
+        stroke-dasharray: 264; stroke-dashoffset: 264;
+        transition: stroke-dashoffset .7s var(--ease-out), stroke .6s ease, filter .6s ease;
+      }
+      .gauge-tick { stroke: var(--red); stroke-width: 2; opacity: .8; }
+      .gauge-tick-label { font-family: "IBM Plex Mono", monospace; font-size: 9.5px; fill: var(--red); font-weight: 700; }
+      .gauge-center { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+      .hf-k { font-size: .62rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; }
+      .hf-num { font-size: 2.7rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .hf-num small { font-size: .78rem; font-weight: 700; color: var(--ink-3); }
+      .gauge-badge-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      .gauge-note { font-size: .72rem; color: var(--ink-3); font-weight: 600; }
+      .hf-badge { font-size: .74rem; font-weight: 800; padding: 5px 12px; border-radius: 999px; white-space: nowrap; letter-spacing: .03em; border: 1px solid transparent; }
+      .hf-badge.safe { background: var(--safe-bg); color: var(--safe); border-color: #1d5c43; }
+      .hf-badge.warn { background: var(--amber-bg); color: var(--amber); border-color: #6b5518; }
+      .hf-badge.risk { background: var(--red-bg); color: var(--red); border-color: #6e2730; }
+      .hf-badge.none { background: var(--inset); color: var(--ink-3); border-color: var(--line); }
+      .limit-track { height: 8px; background: var(--inset); border-radius: 999px; overflow: hidden; margin-top: 6px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12); }
+      .limit-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width .5s var(--ease-out), background .4s ease; }
+      .limit-fill.hot { background: linear-gradient(90deg, var(--orange), var(--red)); box-shadow: 0 0 10px rgba(221, 53, 64, .4); }
+      .threshold {
+        margin-top: 16px; border: 1px solid #5c232b; border-radius: 10px;
+        background: linear-gradient(180deg, #2a1216, #1f0f13);
+        padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+      }
+      .threshold .diamond { width: 8px; height: 8px; background: var(--red); transform: rotate(45deg); flex: none; box-shadow: 0 0 9px rgba(221, 53, 64, .7); }
+      .threshold .k { font-size: .62rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--red); display: block; margin-bottom: 3px; }
+      .threshold .v { font-weight: 700; font-size: 1rem; color: var(--ink); }
+      .threshold .v small { color: var(--ink-3); font-weight: 600; font-size: .74rem; display: block; margin-top: 2px; }
+      .pos-empty { color: var(--ink-2); font-size: .9rem; line-height: 1.65; background: var(--card-2); border: 1px dashed var(--line-2); border-radius: 10px; padding: 15px; }
+      .my-list { display: grid; gap: 10px; }
+      .my-item { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-2); flex-wrap: wrap; }
+      .my-item .amt { margin-left: auto; text-align: right; }
+      .my-item .amt b { display: block; font-size: .92rem; color: var(--ink); }
+      .my-item .amt span { font-size: .74rem; color: var(--ink-3); }
+      .mini-btn { border: 1px solid var(--line-2); background: var(--card-2); border-radius: 8px; padding: 5px 13px; font-size: .79rem; font-weight: 800; color: var(--blue-deep); min-height: 2rem; transition: border-color .15s ease, background .15s ease, transform .15s var(--ease-out); }
+      .mini-btn:hover { border-color: var(--blue); background: #12264d; transform: translateY(-1px); }
+      .mini-btn:active { transform: scale(.97); }
+
+      /* Shock slider */
+      .shock { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
+      .shock-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .shock-head .k { font-size: .64rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-3); }
+      .shock-val { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+      .shock-val.neg { color: var(--red); }
+      .shock-val.pos { color: var(--safe); }
+      input[type="range"].slider {
+        -webkit-appearance: none; appearance: none; width: 100%; margin: 14px 0 6px; height: 28px; cursor: pointer; background: transparent;
+        --fill: #232b3d;
+      }
+      input[type="range"].slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 1px 2px rgba(0,0,0,.15); }
+      input[type="range"].slider::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; margin-top: -8px;
+        background: radial-gradient(circle at 34% 30%, #ffffff, #a9c3ee 75%);
+        border: 2px solid var(--blue);
+        box-shadow: 0 0 0 4px rgba(11, 92, 255, .14), 0 4px 10px rgba(0, 0, 0, .3);
+      }
+      input[type="range"].slider::-moz-range-track { height: 6px; border-radius: 999px; background: #232b3d; }
+      input[type="range"].slider::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--blue); }
+      input[type="range"].slider::-moz-range-thumb {
+        width: 20px; height: 20px; border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffffff, #a9c3ee 75%);
+        border: 2px solid var(--blue);
+        box-shadow: 0 0 0 4px rgba(11, 92, 255, .14);
+      }
+      .shock-scale { display: flex; justify-content: space-between; font-size: .68rem; color: var(--ink-3); font-weight: 600; }
+      .shock-note { font-size: .82rem; color: var(--ink-3); line-height: 1.6; margin: 10px 0 0; }
+      .shock-reset { margin-top: 10px; display: none; }
+      .shock-reset.show { display: inline-block; }
+
+      /* Liquidation box */
+      .liq-box {
+        display: none; margin-top: 18px; border: 1px solid #5c232b; border-radius: 10px; padding: 16px;
+        background: linear-gradient(180deg, #2a1216, #1f0f13);
+      }
+      .liq-box.show { display: block; animation: liq-in .35s var(--ease-out); }
+      @keyframes liq-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .liq-box h3 { margin: 0 0 6px; font-size: .84rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+      .liq-box p { margin: 0 0 12px; font-size: .85rem; line-height: 1.6; color: #e8a0a6; }
+      .liq-lines { display: grid; gap: 4px; }
+      .liq-lines .kv .k { color: #c98a90; font-size: .85rem; }
+      .liq-lines .kv .v { color: var(--ink); font-size: .9rem; }
+      .liq-terms { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; font-size: .8rem; color: var(--ink-3); line-height: 1.65; }
+      .liq-terms b { color: var(--ink-2); }
+
+      /* Activity / simple lists */
+      .act-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+      .act-item:last-child { border-bottom: 0; }
+      .act-ic { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; background: #12264d; color: var(--blue-deep); border: 1px solid var(--line); }
+      .act-item b { display: block; font-size: .92rem; color: var(--ink); }
+      .act-item span { font-size: .8rem; color: var(--ink-3); }
+      .act-item time { margin-left: auto; font-size: .74rem; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+      .empty-note { color: var(--ink-3); font-size: .9rem; line-height: 1.65; padding: 8px 2px; }
+
+      /* ---------- Markets (Earn / Lend) ---------- */
+      .mkt-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 20px 0 14px; }
+      .search {
+        display: flex; align-items: center; gap: 9px; border: 1px solid var(--line-2);
+        border-radius: 999px; padding: 0 18px; background: var(--card-2); flex: 1 1 320px; min-width: 0;
+        box-shadow: var(--shadow-sm);
+        transition: border-color .15s ease, box-shadow .15s ease;
+      }
+      .search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11, 92, 255, .12); }
+      .search input { border: 0; outline: 0; font: inherit; font-size: .92rem; width: 100%; padding: 11px 0; background: transparent; color: var(--ink); }
+      .search input::placeholder { color: var(--ink-3); }
+      .seg { position: relative; display: inline-flex; background: var(--inset); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+      .seg .tab-ind {
+        position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px;
+        background: #26314a; box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line-2);
+        transition: left .35s var(--ease-out), width .35s var(--ease-out);
+      }
+      .seg button { position: relative; z-index: 1; border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .84rem; color: var(--ink-3); min-height: 2rem; transition: color .2s ease; }
+      .seg button[aria-selected="true"] { color: var(--blue-deep); }
+
+      .mkt-list { display: grid; gap: 12px; }
+      .mkt-card {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+        padding: 18px 20px 16px; cursor: pointer; text-align: left; width: 100%;
+        transition: transform .18s var(--ease-out), box-shadow .18s ease, border-color .18s ease;
+      }
+      .mkt-card:hover { transform: translateY(-2px); border-color: var(--line-2); box-shadow: var(--shadow); }
+      .mkt-top { display: flex; align-items: center; gap: 13px; }
+      .coin {
+        width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center;
+        background: radial-gradient(circle at 32% 26%, #2b364e, #141a28 70%);
+        border: 1.5px solid var(--line-2);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 14px -8px rgba(0, 0, 0, .65);
+      }
+      .mkt-name { font-size: .76rem; font-weight: 600; color: var(--ink-3); }
+      .mkt-sym { font-size: 1.22rem; font-weight: 800; letter-spacing: -.01em; color: var(--ink); line-height: 1.15; }
+      .mkt-apy { margin-left: auto; text-align: right; }
+      .mkt-apy .lbl { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+      .mkt-apy .val { font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; color: var(--blue); text-shadow: 0 0 18px rgba(0, 213, 255, .3); font-variant-numeric: tabular-nums; }
+      .mkt-apy .val.bor { color: var(--red); text-shadow: 0 0 18px rgba(221, 53, 64, .18); }
+      .mkt-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .mkt-stat .k { font-size: .64rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+      .mkt-stat .v { font-size: .98rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .mkt-stat .v small { display: block; font-size: .74rem; color: var(--ink-3); font-weight: 600; margin-top: 1px; }
+      .util { display: flex; align-items: center; gap: 9px; }
+      .util-track { width: 58px; height: 6px; background: var(--inset); border-radius: 999px; overflow: hidden; flex: none; box-shadow: inset 0 1px 2px rgba(0,0,0,.14); }
+      .util-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width .5s var(--ease-out); display: block; }
+      .util-fill.hot { background: linear-gradient(90deg, var(--orange), var(--red)); }
+      .mkt-actions { display: flex; gap: 9px; margin-top: 15px; }
+      .btn-act {
+        border-radius: 999px; padding: 9px 22px; font-weight: 800; font-size: .86rem; min-height: 2.4rem;
+        transition: transform .16s var(--ease-out), box-shadow .16s ease, background .16s ease, border-color .16s ease;
+      }
+      .btn-act.primary { background: var(--grad); color: #fff; border: 0; box-shadow: var(--glow-blue); }
+      .btn-act.primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+      .btn-act.ghost { background: var(--card-2); color: var(--blue-deep); border: 1px solid var(--line-2); }
+      .btn-act.ghost:hover { border-color: var(--blue); background: #12264d; transform: translateY(-1px); }
+      .btn-act:active { transform: scale(.97); }
+      .no-results { padding: 34px 20px; text-align: center; color: var(--ink-3); font-size: .92rem; background: var(--card-2); border: 1px dashed var(--line-2); border-radius: var(--radius); }
+      .markets-foot { margin-top: 14px; font-size: .82rem; color: var(--ink-3); line-height: 1.65; }
+      .markets-foot b { color: var(--ink-2); }
+      .addr-link { color: var(--blue-deep); font-size: .82rem; font-weight: 700; text-decoration-color: rgba(11,92,255,.4); text-underline-offset: 3px; word-break: break-all; }
+      .toast a { color: var(--blue-deep); font-weight: 700; }
+
+      /* ---------- Market detail ---------- */
+      .back-link { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--blue-deep); font-weight: 800; font-size: .88rem; padding: 6px 4px; margin-bottom: 10px; }
+      .back-link:hover { color: var(--blue); }
+      .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; align-items: start; margin-top: 18px; }
+      .detail-main { display: grid; gap: 14px; min-width: 0; }
+      .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .stat-card { padding: 15px 17px; }
+      .stat-card .k { font-size: .63rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+      .stat-card .v { font-size: 1.28rem; font-weight: 800; letter-spacing: -.01em; margin-top: 5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .stat-card .v.blue { color: var(--blue); text-shadow: 0 0 16px rgba(0, 213, 255, .28); }
+      .stat-card .s { font-size: .75rem; color: var(--ink-3); margin-top: 3px; font-weight: 600; }
+      .alloc { padding: 17px 20px 18px; }
+      .alloc h3, .chart-card h3, .risk-card h3, .rate-card h3 { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+      .alloc-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; margin-top: 13px; background: var(--inset); box-shadow: inset 0 1px 3px rgba(0,0,0,.12); }
+      .alloc-used { background: var(--grad); border-radius: 999px; transition: width .5s var(--ease-out); min-width: 0; }
+      .alloc-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 11px; font-size: .8rem; font-weight: 600; color: var(--ink-3); }
+      .alloc-legend b { color: var(--ink); }
+      .alloc-legend .sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+      .chart-card { padding: 17px 20px 14px; }
+      .chart-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 6px; }
+      .mini-seg { display: inline-flex; background: var(--inset); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+      .mini-seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: .79rem; color: var(--ink-3); min-height: 1.9rem; transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+      .mini-seg button[aria-selected="true"] { background: #26314a; color: var(--blue-deep); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line-2); }
+      .chart-tools .spacer { flex: 1; }
+      #perfChart { display: block; width: 100%; height: auto; }
+      .risk-card { padding: 17px 20px 18px; }
+      .risk-bar-wrap { position: relative; margin-top: 16px; padding-bottom: 24px; }
+      .risk-bar { height: 12px; border-radius: 999px; background: linear-gradient(90deg, #00c2ff 0%, #2ee6a8 30%, #ffd23f 58%, #ff8a3d 80%, #ff5a5a 100%); box-shadow: inset 0 1px 3px rgba(0,0,0,.18); }
+      .risk-marker { position: absolute; top: -5px; width: 3px; height: 22px; background: var(--card-2); border-radius: 2px; transform: translateX(-50%); box-shadow: 0 0 0 2px rgba(11,92,255,.55), 0 0 12px rgba(0,213,255,.65); transition: left .5s var(--ease-out); }
+      .risk-marker::after {
+        content: attr(data-label); position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+        font-size: .72rem; font-weight: 800; color: var(--ink); white-space: nowrap;
+        font-family: "IBM Plex Mono", monospace;
+      }
+      .risk-scale { display: flex; justify-content: space-between; font-size: .68rem; color: var(--ink-3); font-weight: 600; margin-top: 2px; }
+      .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 14px; }
+      .param { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+      .param .k { font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+      .param .v { font-size: 1.18rem; font-weight: 800; margin-top: 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .param .s { font-size: .75rem; color: var(--ink-3); margin-top: 3px; line-height: 1.5; }
+      .rate-card { padding: 17px 20px 14px; }
+      .rate-card p { margin: 10px 0 12px; color: var(--ink-2); font-size: .88rem; line-height: 1.65; }
+      #rateChart { touch-action: pan-y; cursor: crosshair; display: block; width: 100%; height: auto; }
+      #chGroup { transition: opacity .15s ease; pointer-events: none; }
+
+      /* ---------- Transaction panel ---------- */
+      .txpanel {
+        position: sticky; top: 84px;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .txpanel-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+      .txpanel-head h3 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
+      .txpanel-head .sub { font-size: .78rem; color: var(--ink-3); font-weight: 600; }
+      .sheet-close { display: none; margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--card-2); color: var(--ink-2); font-size: .9rem; place-items: center; }
+      .mode-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--inset); border: 1px solid var(--line); border-radius: 11px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+      .mode-seg .tab-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 8px; background: var(--grad); box-shadow: var(--glow-blue); transition: left .35s var(--ease-out), width .35s var(--ease-out); }
+      .mode-seg button { position: relative; z-index: 1; border: 0; background: transparent; border-radius: 8px; padding: 8px; font-weight: 800; font-size: .88rem; color: var(--ink-3); transition: color .2s ease; }
+      .mode-seg button[aria-selected="true"] { color: #fff; }
+      .amount-box { border: 1.5px solid var(--line-2); border-radius: 11px; padding: 13px 15px; background: var(--card-2); transition: border-color .15s ease, box-shadow .15s ease; }
+      .amount-box:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11, 92, 255, .22); background: #1a2233; }
+      .amount-box label { font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); display: block; margin-bottom: 5px; }
+      .amount-row { display: flex; align-items: center; gap: 10px; }
+      .amount-row input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; background: transparent; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .amount-row input::placeholder { color: #54637e; }
+      .max-btn { background: #12264d; color: var(--blue-deep); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 12px; font-weight: 800; font-size: .79rem; transition: background .15s ease, transform .15s ease; }
+      .max-btn:hover { background: #1d3560; }
+      .max-btn:active { transform: scale(.95); }
+      .usd-est { font-size: .82rem; color: var(--ink-3); font-weight: 600; margin-top: 7px; }
+      .usd-est b { color: var(--ink-2); }
+      .bal-line { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--ink-3); font-weight: 600; margin-top: 11px; }
+      .bal-line b { color: var(--ink-2); }
+      .quick { display: flex; gap: 7px; margin-top: 11px; }
+      .quick button { flex: 1; border: 1px solid var(--line); background: var(--card-2); border-radius: 9px; padding: 7px 0; font-weight: 700; font-size: .82rem; color: var(--ink-2); min-height: 2.2rem; transition: border-color .15s ease, color .15s ease, transform .15s ease; }
+      .quick button:hover { border-color: var(--blue); color: var(--blue-deep); }
+      .quick button:active { transform: scale(.96); }
+      .detail-lines { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 2px; }
+      .err { display: none; margin-top: 14px; background: var(--red-bg); color: #ff9aa2; font-size: .85rem; font-weight: 600; border: 1px solid #6e2730; border-radius: 10px; padding: 11px 13px; line-height: 1.5; }
+      .err.show { display: block; }
+      .cta {
+        width: 100%; margin-top: 18px; border: 0; border-radius: 999px; padding: 15px;
+        background: var(--grad); color: #fff;
+        font-size: 1rem; font-weight: 800; letter-spacing: -.01em; position: relative; overflow: hidden;
+        display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 3.3rem;
+        box-shadow: var(--glow-blue);
+        transition: transform .16s var(--ease-out), filter .16s ease, opacity .16s ease, box-shadow .16s ease;
+      }
+      .cta::after {
+        content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent);
+        transform: skewX(-18deg); transition: left .55s ease; pointer-events: none;
+      }
+      .cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+      .cta:hover::after { left: 115%; }
+      .cta:active { transform: scale(.98); }
+      .cta:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+      .cta:disabled::after { display: none; }
+      .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .7s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .trade-fab {
+        display: none; position: fixed; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 60;
+        border: 0; border-radius: 13px; padding: 15px; background: var(--grad); color: #fff;
+        font-size: 1rem; font-weight: 800; box-shadow: 0 18px 34px -12px rgba(11, 92, 255, .6);
+      }
+
+      /* ---------- Borrow / Multiply ---------- */
+      .pair-picks { display: flex; gap: 9px; flex-wrap: wrap; margin: 20px 0 14px; }
+      .pair-pick {
+        display: inline-flex; align-items: center; gap: 10px; background: var(--card-2); border: 1px solid var(--line-2);
+        border-radius: 999px; padding: 7px 15px 7px 8px; font-weight: 800; font-size: .86rem; color: var(--ink);
+        transition: border-color .15s ease, box-shadow .15s ease, transform .15s var(--ease-out);
+      }
+      .pair-pick:hover { border-color: var(--blue); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+      .pair-pick[aria-pressed="true"] { border-color: var(--blue); background: #12264d; box-shadow: 0 0 0 3px rgba(11, 92, 255, .14); }
+      .stack-ic { display: inline-flex; align-items: center; }
+      .stack-ic .coin { width: 30px; height: 30px; border-width: 1.5px; }
+      .stack-ic .coin + .coin { margin-left: -10px; }
+      .borrow-card { padding: 22px; }
+      .borrow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .field label { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 7px; }
+      .field select {
+        width: 100%; border: 1.5px solid var(--line-2); border-radius: 10px; background: var(--card-2); color: var(--ink);
+        font: inherit; font-weight: 700; font-size: .95rem; padding: 10px 12px; outline: 0;
+      }
+      .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11, 92, 255, .12); }
+      .lev-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 20px; }
+      .lev-head .k { font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+      .lev-val { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.3rem; color: var(--blue); text-shadow: 0 0 14px rgba(0, 213, 255, .3); }
+      .lev-scale { display: flex; justify-content: space-between; font-size: .68rem; color: var(--ink-3); font-weight: 600; }
+      .netapy-badge { display: inline-flex; align-items: center; gap: 7px; background: #12264d; border: 1px solid var(--line-2); color: var(--blue-deep); font-weight: 800; font-size: .8rem; border-radius: 999px; padding: 6px 13px; }
+      .netapy-badge b { color: var(--blue); font-variant-numeric: tabular-nums; }
+      .borrow-sum { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 2px; }
+
+      /* ---------- How / params / footer ---------- */
+      .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+      .how-step { padding: 20px; position: relative; }
+      .how-step .n { font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); display: block; margin-bottom: 11px; }
+      .how-step h3 { margin: 0 0 9px; font-size: .95rem; font-weight: 800; color: var(--ink); }
+      .how-step p { margin: 0; color: var(--ink-2); font-size: .87rem; line-height: 1.65; }
+      .how-step .arr { position: absolute; top: 20px; right: 18px; color: var(--line-2); }
+      .below { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+      .below .card { padding-bottom: 20px; }
+      .below .param-grid { padding: 18px 20px 0; margin-top: 0; }
+      .site-foot { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 28px; }
+      .foot-brand { display: flex; align-items: center; gap: 11px; justify-content: center; color: var(--ink); }
+      .foot-note { margin: 15px auto 0; color: var(--ink-3); font-size: .82rem; line-height: 1.7; text-align: center; max-width: 680px; }
+      .foot-note a { color: var(--blue-deep); font-weight: 700; text-decoration-color: rgba(11, 92, 255, .4); text-underline-offset: 3px; }
+      .foot-meta { margin-top: 13px; text-align: center; font-size: .63rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+
+      /* ---------- Toasts ---------- */
+      .toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 120; display: grid; gap: 10px; width: min(430px, calc(100vw - 28px)); }
+      .toast {
+        color: var(--ink); border-radius: 12px; padding: 13px 16px;
+        background: var(--card-2); border: 1px solid var(--line-2);
+        display: flex; gap: 11px; align-items: flex-start; box-shadow: 0 24px 48px -18px rgba(0, 0, 0, .4);
+        animation: toast-in .4s cubic-bezier(.3, 1.3, .4, 1); font-size: .88rem; line-height: 1.45;
+      }
+      @keyframes toast-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .toast .ic { width: 24px; height: 24px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; flex: none; font-size: .8rem; font-weight: 800; }
+      .toast .ic.red { background: linear-gradient(180deg, #f06068, #d92c38); }
+      .toast b { display: block; font-size: .9rem; }
+      .toast span { color: var(--ink-2); }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 1020px) {
+        .pos-grid { grid-template-columns: 1fr; }
+        .detail-grid { grid-template-columns: 1fr; }
+        .stat-cards { grid-template-columns: 1fr 1fr; }
+        .how-grid { grid-template-columns: 1fr 1fr; }
+        .below { grid-template-columns: 1fr; }
+        /* Transaction panel becomes a bottom sheet on small screens */
+        .txpanel {
+          position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 90;
+          border-radius: 18px 18px 0 0; border-bottom: 0; max-height: 92vh; overflow-y: auto;
+          transform: translateY(105%); transition: transform .38s var(--ease-out);
+          box-shadow: 0 -18px 44px -12px rgba(0, 0, 0, .35);
+          padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        }
+        .txpanel.open { transform: none; }
+        .sheet-close { display: grid; }
+        .trade-fab.show { display: block; }
+      }
+      @media (max-width: 640px) {
+        .topbar-in { padding: 10px 14px; gap: 10px; }
+        .brand-sub { display: none; }
+        .mainnav { order: 3; width: 100%; margin: 2px 0 4px; }
+        .mainnav button { flex: 1; justify-content: center; padding: 7px 6px; font-size: .82rem; }
+        .head-actions { margin-left: auto; }
+        .net-pill { display: none; }
+        .faucet-btn { display: none; }
+        .wrap { padding: 22px 14px 70px; }
+        .page-head h1 { font-size: 1.5rem; }
+        .page-ic { width: 46px; height: 46px; border-radius: 12px; }
+        .sum-grid { grid-template-columns: 1fr; }
+        .mkt-stats { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+        .mkt-apy .val { font-size: 1.3rem; }
+        .borrow-grid { grid-template-columns: 1fr; }
+        .how-grid { grid-template-columns: 1fr; }
+        .param-grid { grid-template-columns: 1fr; }
+        .search { flex-basis: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ===== Production restyle: stone near-black, ivory, brass. No glow. ===== */
+      :root{
+        --bg:#0a0a09; --card:#121210; --card-2:#171714; --inset:#0d0d0c;
+        --line:#24241f; --line-2:#34332b; --ink:#f0ede4; --ink-2:#c9c5b8; --ink-3:#8f8b7f;
+        --blue:#c9a45c; --blue-deep:#d8bc7f; --cyan:#c9a45c; --violet:#c9a45c;
+        --grad:linear-gradient(#ece7da,#ece7da);
+        --safe:#5cb98a; --safe-bg:#12241a; --amber:#d9a441; --amber-bg:#241c0d;
+        --orange:#d98243; --red:#e0655f; --red-bg:#261312;
+        --radius:12px; --shadow:none; --shadow-sm:none; --glow-blue:none;
+      }
+      body{background:
+        repeating-linear-gradient(90deg, rgba(240,237,228,.022) 0 1px, transparent 1px 132px),
+        radial-gradient(900px 380px at 82% -140px, rgba(201,164,92,.07), transparent 62%),
+        var(--bg);}
+      ::selection{background:rgba(201,164,92,.85);color:#121210}
+      :focus-visible{outline-color:var(--blue)}
+      .topbar{background:rgba(10,10,9,.9);border-bottom-color:var(--line)}
+      .brand-name i{color:var(--blue)}
+      .brand-sub{letter-spacing:.2em}
+      .mainnav{background:transparent;border:0;border-radius:0;padding:0;gap:2px}
+      .mainnav button{border-radius:8px;padding:8px 13px;color:var(--ink-3);font-weight:600}
+      .mainnav button svg{display:none}
+      .mainnav button:hover{color:var(--ink)}
+      .mainnav button[aria-selected="true"]{background:#1b1b17;color:var(--ink);box-shadow:none}
+      .net-pill{background:transparent;border-color:var(--line);color:var(--ink-3);font-weight:600}
+      .net-pill i{background:var(--safe);box-shadow:none}
+      .faucet-btn{background:transparent;border:1px solid var(--line-2);color:var(--ink-2);box-shadow:none;border-radius:8px;font-weight:600}
+      .faucet-btn:hover{background:transparent;border-color:var(--blue);color:var(--ink);transform:none;box-shadow:none}
+      .wallet-btn{background:#ece7da;color:#121210;border-radius:8px;box-shadow:none;font-weight:700}
+      .wallet-btn:hover{background:#fff;transform:none;filter:none}
+      .wallet-btn .dot{background:var(--safe);box-shadow:none}
+      .wrap{max-width:1160px;padding:34px 24px 72px}
+      .page-ic{display:none}
+      .page-head h1{font-size:1.55rem;font-weight:700}
+      .page-head p{color:var(--ink-3);font-size:.9rem}
+      .chip{border:0;background:transparent;padding:0;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+      .chip i{background:var(--safe);box-shadow:none}
+      .chip.warn{color:var(--amber);border:0;background:transparent}
+      .chip.warn i{background:var(--amber);box-shadow:none}
+      .card{box-shadow:none}
+      .card-h h2,.sum-card h2,.alloc h3,.chart-card h3,.risk-card h3,.rate-card h3{
+        font-size:.95rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink)}
+      .card-h .tag{color:var(--ink-3);background:transparent;border-color:var(--line);font-weight:600}
+      .kv .k{color:var(--ink-3);font-weight:500}
+      .kv .v{font-weight:600}
+      /* stat strip (markets totals + portfolio summary) */
+      .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);margin-top:22px;overflow:hidden}
+      .stat-strip.five{grid-template-columns:repeat(5,1fr)}
+      .stat-cell{padding:18px 20px;border-left:1px solid var(--line)}
+      .stat-cell:first-child{border-left:0}
+      .stat-cell .k{font-size:.8rem;color:var(--ink-3);font-weight:500}
+      .stat-cell .v{font-size:1.45rem;font-weight:700;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+      .stat-cell .s{font-size:.78rem;color:var(--ink-3);margin-top:4px;font-weight:500}
+      .big-apy .n{font-size:2rem;color:var(--ink);text-shadow:none}
+      .roe-line .v{color:var(--ink);text-shadow:none}
+      .utabs button{font-weight:600}
+      .utabs button:hover{color:var(--ink)}
+      .utabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--blue)}
+      .gauge-bg{stroke:#23231e}
+      .hf-k,.threshold .k,.shock-head .k,.lev-head .k,.field label,.amount-box label,
+      .param .k,.stat-card .k,.mkt-stat .k{letter-spacing:.02em;text-transform:none;font-size:.78rem;font-weight:500}
+      .hf-badge.safe{border-color:#234434}.hf-badge.warn{border-color:#4a3a14}.hf-badge.risk{border-color:#4d2422}
+      .threshold{border-color:var(--line);background:var(--card-2)}
+      .threshold .diamond{box-shadow:none}
+      .limit-track{background:#23231e;box-shadow:none}
+      .limit-fill{background:var(--blue)}
+      .limit-fill.hot{background:var(--red);box-shadow:none}
+      .pos-empty{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink-2)}
+      .my-item{background:transparent;border-radius:10px}
+      .mini-btn{background:transparent;color:var(--ink-2);border-color:var(--line-2);font-weight:600}
+      .mini-btn:hover{border-color:var(--blue);background:transparent;color:var(--ink);transform:none}
+      input[type="range"].slider{--fill:#23231e}
+      input[type="range"].slider::-webkit-slider-runnable-track{box-shadow:none}
+      input[type="range"].slider::-webkit-slider-thumb{background:#ece7da;border-color:var(--blue);box-shadow:none}
+      input[type="range"].slider::-moz-range-track{background:#23231e}
+      input[type="range"].slider::-moz-range-thumb{background:#ece7da;border-color:var(--blue);box-shadow:none}
+      .liq-box{border-color:#4d2422;background:var(--red-bg)}
+      .liq-box p{color:#d9a49e}.liq-lines .kv .k{color:#c08d87}
+      .act-ic{background:var(--card-2);color:var(--blue);border-color:var(--line)}
+      /* markets table */
+      .search{border-radius:10px;background:var(--card);border-color:var(--line);box-shadow:none}
+      .search:focus-within{border-color:var(--blue);box-shadow:none}
+      .seg{background:var(--inset);border-color:var(--line);border-radius:10px}
+      .seg .tab-ind{background:#23231e;box-shadow:none;border-radius:7px}
+      .seg button{border-radius:7px;font-weight:600}
+      .seg button[aria-selected="true"]{color:var(--ink)}
+      .mkt-list{display:block;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}
+      .mkt-head,.mkt-row{display:grid;grid-template-columns:minmax(190px,1.5fr) .75fr 1.05fr 1.05fr .8fr .8fr .85fr auto;gap:14px;align-items:center;padding:14px 18px}
+      .mkt-head{font-size:.78rem;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--line);padding-top:12px;padding-bottom:12px}
+      .mkt-row{border-top:1px solid var(--line);cursor:pointer}
+      .mkt-row:first-of-type{border-top:0}
+      .mkt-row:hover{background:#151512}
+      .mkt-asset{display:flex;align-items:center;gap:12px;min-width:0}
+      .mkt-asset .sym{font-weight:700;font-size:.98rem}
+      .mkt-asset .nm{font-size:.8rem;color:var(--ink-3);font-weight:500}
+      .mkt-cell .k{display:none;font-size:.75rem;color:var(--ink-3);font-weight:500;margin-bottom:3px}
+      .mkt-cell .v{font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums}
+      .mkt-cell .v small{display:block;font-size:.76rem;color:var(--ink-3);font-weight:500;margin-top:2px}
+      .mkt-cell .v.sup{color:var(--safe)}
+      .mkt-row-actions{display:flex;gap:8px}
+      .coin{background:#1a1a16;border:1px solid var(--line-2);box-shadow:none}
+      .util-track{background:#23231e;box-shadow:none}
+      .util-fill{background:var(--blue)}
+      .util-fill.hot{background:var(--red)}
+      .btn-act{border-radius:8px;padding:8px 16px;font-weight:600;font-size:.85rem}
+      .btn-act.primary{background:#ece7da;color:#121210;box-shadow:none}
+      .btn-act.primary:hover{background:#fff;transform:none;filter:none}
+      .btn-act.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line-2)}
+      .btn-act.ghost:hover{border-color:var(--blue);background:transparent;color:var(--ink);transform:none}
+      .no-results{background:var(--card);border:1px solid var(--line)}
+      .markets-foot{font-size:.82rem}
+      .addr-link{color:var(--blue-deep);text-decoration-color:rgba(201,164,92,.4)}
+      .back-link{color:var(--ink-3);font-weight:600}
+      .back-link:hover{color:var(--ink)}
+      .stat-card .v.blue{color:var(--ink);text-shadow:none}
+      .alloc-bar{background:#23231e;box-shadow:none}
+      .alloc-used{background:var(--blue)}
+      .risk-bar{background:linear-gradient(90deg,#5cb98a,#d9a441 62%,#e0655f);box-shadow:none}
+      .risk-marker{background:#ece7da;box-shadow:0 0 0 2px #0a0a09}
+      .param{background:transparent;border-radius:10px}
+      .param .v{font-weight:700}
+      .txpanel{box-shadow:none}
+      .mode-seg{background:var(--inset);border-color:var(--line);border-radius:10px}
+      .mode-seg .tab-ind{background:#ece7da;box-shadow:none}
+      .mode-seg button{font-weight:600}
+      .mode-seg button[aria-selected="true"]{color:#121210}
+      .amount-box{border:1px solid var(--line-2);border-radius:10px;background:var(--inset)}
+      .amount-box:focus-within{border-color:var(--blue);box-shadow:none;background:var(--inset)}
+      .amount-row input::placeholder{color:#55534a}
+      .max-btn{background:transparent;color:var(--blue-deep);border-color:var(--line-2);font-weight:600}
+      .max-btn:hover{background:transparent;border-color:var(--blue)}
+      .quick button{background:transparent;border-color:var(--line);font-weight:600}
+      .quick button:hover{border-color:var(--blue);color:var(--ink)}
+      .err{border-color:#4d2422;color:#e8a49e}
+      .cta{background:#ece7da;color:#121210;border-radius:10px;box-shadow:none;font-weight:700}
+      .cta::after{display:none}
+      .cta:hover{background:#fff;transform:none;filter:none}
+      .spinner{border-color:rgba(18,18,16,.25);border-top-color:#121210}
+      .trade-fab{background:#ece7da;color:#121210;border-radius:10px;box-shadow:none;
+        bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+      .pair-pick{background:var(--card);border-color:var(--line);border-radius:10px;font-weight:600}
+      .pair-pick:hover{border-color:var(--blue);transform:none;box-shadow:none}
+      .pair-pick[aria-pressed="true"]{border-color:var(--blue);background:#1a1913;box-shadow:none}
+      .field select{border:1px solid var(--line-2);border-radius:10px;background:var(--inset)}
+      .field select:focus{border-color:var(--blue);box-shadow:none}
+      .lev-val{color:var(--ink);text-shadow:none}
+      .netapy-badge{background:transparent;border:1px solid var(--line);color:var(--ink-3);font-weight:600}
+      .netapy-badge b{color:var(--safe)}
+      .netapy-badge.borrow b{color:var(--ink)}
+      .site-foot{margin-top:48px;padding-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+      .foot-brand{justify-content:flex-start}
+      .foot-note{margin:0;text-align:left;max-width:none;font-size:.8rem}
+      .foot-note a{color:var(--ink-2);text-decoration-color:rgba(201,164,92,.45)}
+      .foot-meta{margin:0 0 0 auto;text-align:right;letter-spacing:.02em;text-transform:none;font-size:.8rem;font-weight:500}
+      .toasts{bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+      .toast{background:#171714;border-color:var(--line-2);border-radius:10px;box-shadow:none}
+      .toast .ic{background:#ece7da;color:#121210}
+      .toast .ic.red{background:var(--red);color:#fff}
+      .toast a{color:var(--blue-deep)}
+      @media (max-width:1020px){
+        .txpanel{box-shadow:none;padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+        .stat-strip.five{grid-template-columns:repeat(3,1fr)}
+        .stat-strip.five .stat-cell:nth-child(4){border-left:0}
+        .stat-strip.five .stat-cell:nth-child(n+4){border-top:1px solid var(--line)}
+      }
+      @media (max-width:860px){
+        .mkt-head{display:none}
+        .mkt-row{grid-template-columns:1fr 1fr;gap:14px 16px;padding:16px}
+        .mkt-asset{grid-column:1/-1}
+        .mkt-cell .k{display:block}
+        .mkt-row-actions{grid-column:1/-1}
+        .mkt-row-actions .btn-act{flex:1}
+        .stat-strip{grid-template-columns:1fr 1fr}
+        .stat-strip .stat-cell:nth-child(3){border-left:0}
+        .stat-strip .stat-cell:nth-child(n+3){border-top:1px solid var(--line)}
+      }
+      @media (max-width:640px){
+        .wrap{padding:22px 14px 64px}
+        .topbar-in{padding:10px 14px}
+        .mainnav{order:3;width:100%;margin:2px 0 4px}
+        .mainnav button{flex:1;justify-content:center}
+        .stat-strip.five{grid-template-columns:1fr 1fr}
+        .stat-strip.five .stat-cell{border-top:1px solid var(--line)}
+        .stat-strip.five .stat-cell:nth-child(-n+2){border-top:0}
+        .stat-strip.five .stat-cell:nth-child(odd){border-left:0}
+        .stat-strip.five .stat-cell:nth-child(4){border-left:1px solid var(--line)}
+        .stat-cell{padding:14px 16px}
+        .stat-cell .v{font-size:1.2rem}
+        .foot-meta{margin-left:0;text-align:left}
+        .page-head .head-right{margin-left:0}
+        .faucet-btn{display:inline-flex;padding:7px 11px;font-size:.8rem}
+        .wallet-btn{padding:8px 13px;font-size:.82rem}
+        .head-actions{gap:7px}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="#" id="brandHome" aria-label="Leander home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path fill="#eef1f8" d="M2 1.5h13.5v1.6a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 3.1ZM3.4 5.5h10.7v1.1a1.4 1.4 0 0 1-1.4 1.4H4.8A1.4 1.4 0 0 1 3.4 6.6ZM3.8 8.8h2.5V22H3.8ZM7.5 8.8h2.5V22H7.5ZM11.2 8.8h2.5V22h-2.5ZM3.4 24.2v-.4a1.2 1.2 0 0 1 1.2-1.2h8.3a1.2 1.2 0 0 1 1.2 1.2v.4ZM2.7 26.4v-.4a1.2 1.2 0 0 1 1.2-1.2h9.7a1.2 1.2 0 0 1 1.2 1.2v.4ZM2 27h13.5v1.8H2ZM16.3 19.8h9.5v2.4h-9.5ZM16.3 23.1h9.5v2.4h-9.5ZM16.3 26.4h9.5v2.4h-9.5ZM26.6 20.6h1.4V28h-1.4ZM28.6 18.8h1.8v10.8h-1.8Z"/></svg>
+          </span>
+          <span>
+            <span class="brand-name">Leander<i>.</i></span>
+            <span class="brand-sub">LitVM Lending</span>
+          </span>
+        </a>
+        <nav class="mainnav" aria-label="Main">
+          <button type="button" data-nav="earn" aria-selected="true">Markets</button>
+          <button type="button" data-nav="portfolio" aria-selected="false">Portfolio</button>
+          <button type="button" data-nav="borrow" aria-selected="false">Borrow</button>
+        </nav>
+        <div class="head-actions">
+          <span class="net-pill"><i></i> LiteForge · 4441</span>
+          <button class="faucet-btn" id="faucetBtn" type="button">Faucet</button>
+          <button class="wallet-btn" id="walletBtn" type="button"><span class="dot" id="walletDot" style="display:none"></span><span id="walletLabel">Connect wallet</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+
+      <!-- ================= PORTFOLIO ================= -->
+      <section id="view-portfolio" aria-label="Portfolio" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Portfolio</h1>
+            <p>Supplied collateral, open debt and health factor.</p>
+          </div>
+        </div>
+
+        <div class="stat-strip five">
+          <div class="stat-cell"><div class="k">Net APY</div><div class="v" id="pfNetApy">—</div><div class="s">ROE <span id="pfRoe">—</span></div></div>
+          <div class="stat-cell"><div class="k">Total supplied</div><div class="v" id="pfSupplied">$0.00</div></div>
+          <div class="stat-cell"><div class="k">Total borrowed</div><div class="v" id="pfBorrowed">$0.00</div></div>
+          <div class="stat-cell"><div class="k">Net asset value</div><div class="v" id="pfNav">$0.00</div></div>
+          <div class="stat-cell"><div class="k">Available to borrow</div><div class="v" id="pfAvail">$0.00</div></div>
+        </div>
+
+        <div class="utabs" role="tablist" aria-label="Portfolio sections">
+          <button type="button" role="tab" data-ptab="positions" aria-selected="true">Positions</button>
+          <button type="button" role="tab" data-ptab="deposits" aria-selected="false">Deposits</button>
+          <button type="button" role="tab" data-ptab="rewards" aria-selected="false">Rewards</button>
+          <button type="button" role="tab" data-ptab="activity" aria-selected="false">Activity</button>
+        </div>
+
+        <!-- Positions pane -->
+        <div class="tabpane" id="pane-positions">
+          <div class="pos-grid">
+            <div class="card gauge-card">
+              <div class="gauge-wrap">
+                <svg class="gauge" viewBox="0 0 200 118" role="img" aria-label="Health factor gauge">
+                  <path class="gauge-bg" d="M16 104 A84 84 0 0 1 184 104" />
+                  <path class="gauge-arc" id="hfArc" d="M16 104 A84 84 0 0 1 184 104" />
+                  <line class="gauge-tick" x1="89.2" y1="28.8" x2="86.9" y2="12.9" />
+                  <text class="gauge-tick-label" x="76" y="12" text-anchor="middle">1.0</text>
+                </svg>
+                <div class="gauge-center">
+                  <div class="hf-k">Health Factor</div>
+                  <div class="hf-num" id="hfNum">—</div>
+                </div>
+              </div>
+              <div class="gauge-badge-row">
+                <span class="hf-badge none" id="hfBadge">No borrows</span>
+                <span class="gauge-note">Liquidation below 1.00</span>
+              </div>
+              <div class="threshold">
+                <span class="diamond" aria-hidden="true"></span>
+                <div>
+                  <span class="k">Liquidation price</span>
+                  <span class="v mono" id="liqPrice">—</span>
+                </div>
+              </div>
+              <div class="shock">
+                <div class="shock-head">
+                  <span class="k">Collateral price shock</span>
+                  <span class="shock-val" id="shockVal">0%</span>
+                </div>
+                <input type="range" class="slider" id="shockSlider" min="-50" max="50" step="1" value="0" aria-label="Collateral price shock, percent" />
+                <div class="shock-scale"><span>−50%</span><span>0%</span><span>+50%</span></div>
+                <p class="shock-note" id="shockNote">Drag to model a market move against your collateral and watch the health factor react. Below 1.0, the position can be liquidated.</p>
+                <button type="button" class="mini-btn shock-reset" id="shockReset">Reset scenario</button>
+              </div>
+              <div class="liq-box" id="liqBox" role="alert">
+                <h3>Position liquidatable</h3>
+                <p>Health factor is below 1.0. A liquidator may repay part of the debt and seize collateral at a discount — the 8% incentive comes out of this position.</p>
+                <div class="liq-lines">
+                  <div class="kv"><span class="k">Max repay (50% close factor)</span><span class="v mono" id="liqClose">—</span></div>
+                  <div class="kv"><span class="k">Collateral seized (+8% incentive)</span><span class="v mono" id="liqSeize">—</span></div>
+                  <div class="kv"><span class="k">Debt remaining after close</span><span class="v mono" id="liqRemain">—</span></div>
+                </div>
+              </div>
+              <p class="liq-terms"><b>Liquidation terms:</b> close factor <b>50%</b> — a liquidator can repay at most half the debt in one call. Liquidation incentive <b>8%</b> — they seize collateral worth 108% of what they repay.</p>
+            </div>
+
+            <div style="display:grid;gap:14px;min-width:0">
+              <div class="card" style="padding:18px 20px 12px">
+                <div class="kv"><span class="k">Collateral value</span><span class="v mono" id="mySupplied">$0.00</span></div>
+                <div class="kv"><span class="k">Borrowing power</span><span class="v mono" id="myPower">$0.00</span></div>
+                <div class="kv"><span class="k">You borrowed</span><span class="v mono" id="myBorrowed">$0.00</span></div>
+                <div class="kv"><span class="k">Available to borrow</span><span class="v mono" id="myAvail">$0.00</span></div>
+                <div class="kv"><span class="k">Borrow limit used</span><span class="v mono" id="limitPct">0%</span></div>
+                <div class="limit-track"><div class="limit-fill" id="limitFill" style="width:0%"></div></div>
+                <div style="height:8px"></div>
+              </div>
+              <div id="posEmpty" class="pos-empty">Connect your wallet to see your on-chain position, or open the <b>Earn</b> tab, pick a market and deposit — your collateral starts earning and unlocks borrowing power, up to each asset's collateral factor.</div>
+              <div class="my-list" id="myList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deposits pane -->
+        <div class="tabpane" id="pane-deposits" hidden>
+          <div class="my-list" id="depositList"></div>
+          <p class="empty-note" id="depositEmpty">No deposits yet. Supply an asset from Markets and it will appear here with its live supply APY.</p>
+        </div>
+
+        <!-- Rewards pane -->
+        <div class="tabpane" id="pane-rewards" hidden>
+          <div class="card sum-card" style="max-width:560px">
+            <h2>Supplied value · earning</h2>
+            <div class="big-apy">
+              <span class="n mono" id="rwAccrued">$0.0000</span>
+              <span class="lbl">Across all markets</span>
+            </div>
+            <p class="sum-note">Interest accrues into your market shares as borrowers pay — withdrawing returns more underlying than you supplied. Nothing separate to claim.</p>
+          </div>
+        </div>
+
+        <!-- Activity pane -->
+        <div class="tabpane" id="pane-activity" hidden>
+          <div id="activityList"></div>
+          <p class="empty-note" id="activityEmpty">Transactions you sign this session will be listed here with explorer links.</p>
+        </div>
+      </section>
+
+      <!-- ================= MARKETS (EARN / LEND) ================= -->
+      <section id="view-markets" aria-label="Markets">
+        <div class="page-head">
+          <div>
+            <h1 id="mktTitle">Markets</h1>
+            <p id="mktSub">Supply and borrow across four Leander markets on LitVM.</p>
+          </div>
+          <div class="head-right">
+            <span class="chip" id="liveChip"><i></i> LiteForge</span>
+            <span class="chip" id="oracleChip"><i></i> Oracle —</span>
+          </div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-cell"><div class="k">Total supplied</div><div class="v" id="statSupplied">—</div><div class="s">All markets</div></div>
+          <div class="stat-cell"><div class="k">Total borrowed</div><div class="v" id="statBorrowed">—</div><div class="s">All markets</div></div>
+          <div class="stat-cell"><div class="k">Utilization</div><div class="v" id="statUtil">—</div><div class="s">Borrowed / supplied</div></div>
+          <div class="stat-cell"><div class="k">Markets</div><div class="v">4</div><div class="s">zkLTC · tUSD · tETH · tBTC</div></div>
+        </div>
+
+        <div class="mkt-tools">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8f8b7f" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#8f8b7f" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" placeholder="Search markets" aria-label="Search markets" />
+          </label>
+          <div class="seg" role="tablist" aria-label="Market filter" id="filterSeg">
+            <span class="tab-ind" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" data-filter="all">All markets</button>
+            <button type="button" role="tab" aria-selected="false" data-filter="mine">My positions</button>
+          </div>
+        </div>
+        <div class="mkt-list">
+          <div class="mkt-head" aria-hidden="true"><span>Asset</span><span>Price</span><span>Total supply</span><span>Liquidity</span><span>Supply APY</span><span>Borrow APY</span><span>Utilization</span><span></span></div>
+          <div id="marketList"></div>
+        </div>
+        <div class="no-results" id="noResults" hidden>No markets match your search.</div>
+        <p class="markets-foot">Liquidation: <b id="paramClose">50%</b> close factor · <b id="paramIncentive">8%</b> incentive · kinked rate model (2% base, 18% multiplier, 400% jump past 80% utilization). Faucet claims 10,000 tUSD, 10 tETH and 1 tBTC once per hour per wallet.</p>
+      </section>
+
+      <!-- ================= MARKET DETAIL ================= -->
+      <section id="view-detail" aria-label="Market detail" hidden>
+        <button type="button" class="back-link" id="backBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="backLabel">Back to markets</span>
+        </button>
+        <div class="page-head" style="margin-bottom:0">
+          <span id="detailCoin"></span>
+          <div>
+            <h1 id="detailTitle">zkLTC</h1>
+            <p id="detailSub">Leander market · LitVM Testnet</p>
+          </div>
+          <div class="head-right">
+            <span class="netapy-badge">Supply APY <b class="mono" id="detailSupplyApy">—</b></span>
+            <span class="netapy-badge borrow">Borrow APY <b class="mono" id="detailBorrowApy">—</b></span>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-main">
+            <div class="stat-cards">
+              <div class="card stat-card"><div class="k">Total supply</div><div class="v mono" id="dTotalSupply">—</div><div class="s" id="dTotalSupplyAmt">—</div></div>
+              <div class="card stat-card"><div class="k">Available liquidity</div><div class="v mono" id="dLiquidity">—</div><div class="s" id="dLiquidityAmt">—</div></div>
+              <div class="card stat-card"><div class="k">Utilization</div><div class="v mono" id="dUtil">—</div><div class="s">Share of supply borrowed</div></div>
+              <div class="card stat-card"><div class="k">Collateral factor</div><div class="v blue mono" id="dCf">—</div><div class="s">Max borrow weight</div></div>
+            </div>
+
+            <div class="card alloc">
+              <h3>Market allocation</h3>
+              <div class="alloc-bar"><div class="alloc-used" id="allocUsed" style="width:0%"></div></div>
+              <div class="alloc-legend">
+                <span><span class="sw" style="background:#c9a45c"></span>Borrowed <b class="mono" id="allocBorVal">—</b></span>
+                <span><span class="sw" style="background:#2a2a24"></span>Available <b class="mono" id="allocAvailVal">—</b></span>
+                <span>Oracle price <b class="mono" id="allocPrice">—</b></span>
+              </div>
+            </div>
+
+            <div class="card alloc">
+              <h3>Contract</h3>
+              <div style="margin-top:8px">
+                <div class="kv"><span class="k">Market</span><span class="v"><a class="addr-link mono" id="cMarketAddr" href="#" target="_blank" rel="noopener">—</a></span></div>
+                <div class="kv"><span class="k">Underlying</span><span class="v"><a class="addr-link mono" id="cUndAddr" href="#" target="_blank" rel="noopener">—</a></span></div>
+                <div class="kv"><span class="k">Exchange rate</span><span class="v mono" id="cExch">—</span></div>
+                <div class="kv"><span class="k">Borrow cap</span><span class="v mono" id="cCap">—</span></div>
+                <div class="kv"><span class="k">Oracle updated</span><span class="v mono" id="cOracleAge">—</span></div>
+              </div>
+            </div>
+
+            <div class="card risk-card">
+              <h3>Risk parameters</h3>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar"></div>
+                <div class="risk-marker" id="riskMarker" style="left:0%" data-label="0%"></div>
+              </div>
+              <div class="risk-scale"><span>0% utilization</span><span>Safer</span><span>Tighter liquidity</span><span>100%</span></div>
+              <div class="param-grid">
+                <div class="param"><div class="k">Collateral factor</div><div class="v mono" id="rCf">—</div><div class="s">Share of supplied value that counts as borrowing power.</div></div>
+                <div class="param"><div class="k">Liquidation threshold</div><div class="v mono" id="rLt">—</div><div class="s">Health factor counts this weight; below HF 1.0 the position is liquidatable.</div></div>
+                <div class="param"><div class="k">Close factor</div><div class="v mono">50%</div><div class="s">Max share of a debt a liquidator can repay in one call.</div></div>
+                <div class="param"><div class="k">Liquidation incentive</div><div class="v mono">8%</div><div class="s">Bonus collateral the liquidator seizes, paid by the borrower.</div></div>
+              </div>
+            </div>
+
+            <div class="card rate-card">
+              <h3>Interest rate model</h3>
+              <p>Borrow rates follow a kinked curve: a 2% base plus an 18% multiplier as utilization climbs to the 80% kink — then a 400% jump slope makes borrowing expensive fast, so liquidity stays available for suppliers who want out. Move across the curve to read it.</p>
+              <svg id="rateChart" viewBox="0 0 460 200" role="img" aria-label="Chart of borrow APY following the kinked rate model: rising gently to 20 percent at 80 percent utilization, then steeply to 420 percent at full utilization">
+                <defs>
+                  <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#c9a45c" stop-opacity=".14" />
+                    <stop offset="1" stop-color="#0b5cff" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="curveStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#c9a45c" />
+                    <stop offset=".78" stop-color="#c9a45c" />
+                    <stop offset="1" stop-color="#e0655f" />
+                  </linearGradient>
+                  <filter id="kinkGlow" x="-80%" y="-80%" width="260%" height="260%">
+                    <feGaussianBlur stdDeviation="4" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                <line x1="44" y1="133.7" x2="440" y2="133.7" stroke="#24241f" stroke-width="1" stroke-dasharray="3 5"/>
+                <line x1="44" y1="99.4" x2="440" y2="99.4" stroke="#24241f" stroke-width="1" stroke-dasharray="3 5"/>
+                <text x="38" y="137" text-anchor="end" font-size="9.5" fill="#8f8b7f" font-weight="600" font-family="IBM Plex Mono, monospace">100%</text>
+                <text x="38" y="103" text-anchor="end" font-size="9.5" fill="#8f8b7f" font-weight="600" font-family="IBM Plex Mono, monospace">200%</text>
+                <path d="M44 168 L44 167.3 L361 161.1 L440 24 L440 168 Z" fill="url(#areaFill)" />
+                <line x1="44" y1="168" x2="440" y2="168" stroke="#34332b" stroke-width="1.5"/>
+                <line x1="44" y1="24" x2="44" y2="168" stroke="#2c2c26" stroke-width="1.5"/>
+                <line x1="361" y1="24" x2="361" y2="168" stroke="#2c2c26" stroke-width="1" stroke-dasharray="4 4"/>
+                <polyline points="44,167.3 361,161.1 440,24" fill="none" stroke="url(#curveStroke)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="361" cy="161.1" r="10" fill="rgba(224,101,95,.14)"/>
+                <circle cx="361" cy="161.1" r="4.6" fill="#0a0a09" stroke="#e0655f" stroke-width="2.6"/>
+                <text x="361" y="186" text-anchor="middle" font-size="10.5" fill="#8f8b7f" font-weight="600">80% util.</text>
+                <text x="44" y="186" text-anchor="middle" font-size="10.5" fill="#8f8b7f" font-weight="600">0%</text>
+                <text x="440" y="186" text-anchor="end" font-size="10.5" fill="#8f8b7f" font-weight="600">100%</text>
+                <text x="52" y="36" font-size="10.5" fill="#8f8b7f" font-weight="600" letter-spacing="1">BORROW APY</text>
+                <text x="298" y="146" font-size="10.5" fill="#e0655f" font-weight="700">Kink · 20%</text>
+                <text x="398" y="18" font-size="10.5" fill="#c9c5b8" font-weight="700">420%</text>
+                <g id="chGroup" opacity="0">
+                  <line id="chLine" x1="0" y1="24" x2="0" y2="168" stroke="rgba(201,164,92,.5)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <circle id="chDot" r="4.4" fill="#c9a45c" stroke="#0a0a09" stroke-width="2"/>
+                  <text id="chTxt" font-size="11" font-weight="700" fill="#f0ede4" font-family="IBM Plex Mono, monospace" style="paint-order:stroke" stroke="#0a0a09" stroke-width="4"></text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Transaction panel (sticky on desktop, bottom sheet on mobile) -->
+          <aside class="txpanel" id="txPanel" aria-label="Transaction panel">
+            <div class="txpanel-head">
+              <span id="panelCoin"></span>
+              <div>
+                <h3 id="panelTitle">Deposit zkLTC</h3>
+                <span class="sub" id="panelSub">Leander · LiteForge</span>
+              </div>
+              <button class="sheet-close" id="sheetClose" type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="mode-seg" id="modeSeg" role="tablist" aria-label="Action"></div>
+            <div class="amount-box">
+              <label for="amountInput">Amount</label>
+              <div class="amount-row">
+                <input id="amountInput" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+                <span style="font-weight:800;color:var(--ink-2)" id="amountSym">zkLTC</span>
+                <button class="max-btn" id="maxBtn" type="button">MAX</button>
+              </div>
+              <div class="usd-est">≈ <b class="mono" id="usdEst">$0.00</b> USD</div>
+              <div class="bal-line"><span id="balLabel">Wallet balance</span><span><b class="mono" id="balVal">0</b> · <span class="mono" id="balUsd">$0.00</span></span></div>
+            </div>
+            <div class="quick" id="quickRow">
+              <button type="button" data-pct="25">25%</button>
+              <button type="button" data-pct="50">50%</button>
+              <button type="button" data-pct="75">75%</button>
+              <button type="button" data-pct="100">Max</button>
+            </div>
+            <div class="detail-lines" id="detailLines"></div>
+            <div class="err" id="panelErr" role="alert"></div>
+            <button class="cta" id="ctaBtn" type="button">Deposit</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= BORROW / MULTIPLY ================= -->
+      <section id="view-borrow" aria-label="Borrow and multiply" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Borrow</h1>
+            <p>Multiply: supply collateral and borrow against it in two transactions.</p>
+          </div>
+          <div class="head-right">
+            <span class="netapy-badge">Your Net APY <b class="mono" id="borrowNetApy">—</b></span>
+          </div>
+        </div>
+
+        <div class="pair-picks" id="pairPicks" role="group" aria-label="Popular pairs"></div>
+
+        <div class="card borrow-card">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="stack-ic" id="pairStack"></span>
+            <div>
+              <div style="font-weight:800;font-size:1.05rem" id="pairTitle">zkLTC → tUSD</div>
+              <div style="font-size:.8rem;color:var(--ink-3);font-weight:600">Collateral → Debt pair</div>
+            </div>
+            <span class="netapy-badge" style="margin-left:auto">Pair Net APY <b class="mono" id="pairNetApy">—</b></span>
+          </div>
+
+          <div class="borrow-grid" style="margin-top:20px">
+            <div class="field">
+              <label for="collSel">Collateral asset</label>
+              <select id="collSel"></select>
+            </div>
+            <div class="field">
+              <label for="debtSel">Debt asset</label>
+              <select id="debtSel"></select>
+            </div>
+          </div>
+
+          <div class="amount-box" style="margin-top:16px">
+            <label for="collAmt">Collateral amount</label>
+            <div class="amount-row">
+              <input id="collAmt" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+              <span style="font-weight:800;color:var(--ink-2)" id="collSym">zkLTC</span>
+              <button class="max-btn" id="collMax" type="button">MAX</button>
+            </div>
+            <div class="usd-est">≈ <b class="mono" id="collUsd">$0.00</b> USD · wallet <b class="mono" id="collWallet">0</b></div>
+          </div>
+
+          <div class="lev-head">
+            <span class="k">Leverage</span>
+            <span class="lev-val mono" id="levVal">1.00×</span>
+          </div>
+          <input type="range" class="slider" id="levSlider" min="1" max="3" step="0.05" value="1" aria-label="Leverage multiplier" />
+          <div class="lev-scale"><span>1.00× · no borrow</span><span id="levMaxLbl">max 3.33×</span></div>
+
+          <div class="borrow-sum">
+            <div class="kv"><span class="k">You borrow</span><span class="v mono" id="bwAmount">—</span></div>
+            <div class="kv"><span class="k">Liquidation price</span><span class="v mono" id="bwLiq">—</span></div>
+            <div class="kv"><span class="k">Current price</span><span class="v mono" id="bwPrice">—</span></div>
+            <div class="kv"><span class="k">Health factor after</span><span class="v mono" id="bwHf">—</span></div>
+          </div>
+          <div class="err" id="borrowErr" role="alert"></div>
+          <button class="cta" id="borrowCta" type="button">Open multiply position</button>
+          <p class="sum-note" style="margin-top:12px">Multiply supplies your collateral first, then borrows the debt asset — two transactions to sign. The borrowed amount lands in your wallet; the debt counts against your health factor like any other borrow.</p>
+        </div>
+      </section>
+
+      <footer class="site-foot">
+        <div class="foot-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path fill="#eef1f8" d="M2 1.5h13.5v1.6a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 3.1ZM3.4 5.5h10.7v1.1a1.4 1.4 0 0 1-1.4 1.4H4.8A1.4 1.4 0 0 1 3.4 6.6ZM3.8 8.8h2.5V22H3.8ZM7.5 8.8h2.5V22H7.5ZM11.2 8.8h2.5V22h-2.5ZM3.4 24.2v-.4a1.2 1.2 0 0 1 1.2-1.2h8.3a1.2 1.2 0 0 1 1.2 1.2v.4ZM2.7 26.4v-.4a1.2 1.2 0 0 1 1.2-1.2h9.7a1.2 1.2 0 0 1 1.2 1.2v.4ZM2 27h13.5v1.8H2ZM16.3 19.8h9.5v2.4h-9.5ZM16.3 23.1h9.5v2.4h-9.5ZM16.3 26.4h9.5v2.4h-9.5ZM26.6 20.6h1.4V28h-1.4ZM28.6 18.8h1.8v10.8h-1.8Z"/></svg>
+          </span>
+          <span class="brand-name" style="font-size:.95rem">Leander<i>.</i></span>
+        </div>
+        <p class="foot-note">LiteForge testnet · Chain 4441 · Comptroller <a href="https://explorer.testnet.liteforge.zeeve.net/address/0xF9cE684F6cf086905D95e36632C88dEecCEC5d33" target="_blank" rel="noopener">0xF9cE…5d33</a> · <a href="https://explorer.testnet.liteforge.zeeve.net/" target="_blank" rel="noopener">Explorer</a></p>
+        <div class="foot-meta">Testnet assets only</div>
+      </footer>
+    </main>
+
+    <button class="trade-fab" id="tradeFab" type="button">Deposit / Withdraw</button>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      /* ---------------- Leander contracts · LitVM LiteForge testnet (Chain 4441) ----------------
+         Values below are the verified seed state, shown until the first RPC read lands. */
+      var RPC_URL = "https://rpc.testnet.liteforge.zeeve.net/";
+      var EXPLORER = "https://explorer.testnet.liteforge.zeeve.net";
+      var CHAIN_ID = 4441, CHAIN_HEX = "0x1159";
+      var COMPTROLLER = "0xF9cE684F6cf086905D95e36632C88dEecCEC5d33";
+      var ORACLE = "0xB62F8AdaDeA7034211955D8010643999F1d532de";
+      var MARKETS = [
+        { sym: "zkLTC", name: "Litecoin (zk)", shareSym: "lmZKLTC", dec: 18, price: 41.30,   color: "#a8b8c8", cf: 0.70,
+          market: "0xEa5d3c19AEBe01ae5d53f39F881D62f201dcaD41", underlying: "0xa8EecF2133eDf0Be890b7b5e8F0b6d01D6b560EF",
+          totalSupplied: 5, cash: 5, totalBorrowed: 0, borrowCap: 50000 },
+        { sym: "tUSD",  name: "Test USD",       shareSym: "lmUSD",   dec: 6,  price: 1.00,    color: "#5cb98a", cf: 0.85,
+          market: "0xC3d0901c17020969a298fd6e834eeEB37E2D1b42", underlying: "0x07ef464a16A42C61Ac7EFaf4500A21f2Ac2E3ef0",
+          totalSupplied: 100000, cash: 100000, totalBorrowed: 0, borrowCap: 1000000 },
+        { sym: "tETH",  name: "Test Ether",     shareSym: "lmETH",   dec: 18, price: 1371.00, color: "#9a94b8", cf: 0.75,
+          market: "0x87cf755Db929228B2517f4B85852Fb671545B064", underlying: "0x4d0Ce707332Ae1085C7470907aa70D1783cD5afc",
+          totalSupplied: 50, cash: 50, totalBorrowed: 0, borrowCap: 1000 },
+        { sym: "tBTC",  name: "Test Bitcoin",   shareSym: "lmBTC",   dec: 8,  price: 43952.00, color: "#d98243", cf: 0.75,
+          market: "0x48B4D4a5bB17c8c99C98bDd774d94c13262fcbb6", underlying: "0xA9B2c37a985cd3106D7F57B1e043690Ad72BD7f3",
+          totalSupplied: 5, cash: 5, totalBorrowed: 0, borrowCap: 100 }
+      ];
+      MARKETS.forEach(function (m) {
+        m.wallet = 0; m.native = 0; m.walletRaw = "0"; m.nativeRaw = "0"; m.cashRaw = "0";
+        m.entered = false; m.exchRate = 0.000001; m.oracleUpdated = 0;
+        m.borrowRatePs = 634195839; m.supplyRatePs = 0;
+      });
+
+      /* Self-drawn geometric token marks (deep-blue linework, per-asset accent) */
+      function markSvg(m, px) {
+        var s = "#d8d2c2", a = m.color, inner = "";
+        if (m.sym === "zkLTC") {
+          inner = '<path d="M12 3 L20 12 L12 21 L4 12 Z" fill="none" stroke="' + s + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 8.4 V15.4 H14.6" fill="none" stroke="' + a + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+        } else if (m.sym === "tUSD") {
+          inner = '<circle cx="12" cy="12" r="8.6" fill="none" stroke="' + s + '" stroke-width="1.6"/><path d="M8.2 9.6 H15.8 M8.2 14.4 H15.8 M12 6.6 V17.4" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round"/>';
+        } else if (m.sym === "tETH") {
+          inner = '<path d="M12 2.8 L18.2 11.6 L12 15.6 L5.8 11.6 Z" fill="none" stroke="' + s + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 21.2 L6.2 13.6 L12 17.4 L17.8 13.6 Z" fill="none" stroke="' + a + '" stroke-width="1.6" stroke-linejoin="round"/>';
+        } else {
+          inner = '<circle cx="12" cy="12" r="8.6" fill="none" stroke="' + s + '" stroke-width="1.6"/><path d="M12 4.6 V6.6 M14.6 4.6 V6.6" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round"/><path d="M9.8 6.8 V17.2 M9.8 6.8 H13.6 C15.1 6.8 15.9 7.8 15.9 9 C15.9 10.2 15.1 11 13.7 11.1 M9.8 11.9 H14.1 C15.6 11.9 16.4 12.9 16.4 14.1 C16.4 15.5 15.5 16.4 13.9 16.4 H9.8" fill="none" stroke="' + s + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+        }
+        return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + inner + "</svg>";
+      }
+
+      /* JumpRateModel on-chain: base 2%, multiplier 18%, jump 400%, kink 80% */
+      var RATE = { base: 0.02, mult: 0.18, jump: 4.00, kink: 0.80 };
+      var CLOSE_FACTOR = 0.50, LIQ_INCENTIVE = 0.08; // refreshed from Comptroller
+
+      function borrowRate(u) {
+        if (u <= RATE.kink) return RATE.base + RATE.mult * (u / RATE.kink);
+        return RATE.base + RATE.mult + RATE.jump * ((u - RATE.kink) / (1 - RATE.kink));
+      }
+      function util(m) { return m.totalSupplied > 0 ? m.totalBorrowed / m.totalSupplied : 0; }
+      function apyFromPerSecond(ps) { return Math.expm1(ps / 1e18 * 31536000); }
+      function borrowApy(m) { return apyFromPerSecond(m.borrowRatePs); }
+      function supplyApy(m) { return apyFromPerSecond(m.supplyRatePs); }
+
+      var positions = {}; // sym -> { supplied: n, borrowed: n }
+      MARKETS.forEach(function (m) { positions[m.sym] = { supplied: 0, borrowed: 0, suppliedRaw: "0", borrowedRaw: "0" }; });
+      var shock = 0; // collateral price shock, -0.50 .. +0.50 (scenario only)
+      var activityLog = []; // { title, sub, time }
+
+      /* ---------------- Formatting ---------------- */
+      function fmtUsd(n) {
+        if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+        if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+        return "$" + n.toFixed(2);
+      }
+      function fmtUsdFull(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function fmtAmt(n) {
+        if (n === 0) return "0";
+        if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        if (n >= 1) return n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+        return n.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+      }
+      function fmtPct(x) { return (x * 100).toFixed(2) + "%"; }
+      function market(sym) { return MARKETS.filter(function (m) { return m.sym === sym; })[0]; }
+      function shockedPrice(m) { return m.price * (1 + shock); }
+      function numStr(n) { return n.toFixed(6).replace(/0+$/, "").replace(/\.$/, ""); }
+      /* ---------------- Chain layer: RPC reads + wallet transactions ---------------- */
+      var account = null;
+      var SEL = {
+        totalBorrows: "0x47bd3718", cash: "0xdd5a612c", exch: "0x182df0f5",
+        borrowRate: "0xe65fb27c", supplyRate: "0x1f6c7e2e", reserves: "0x8f840ddd",
+        snapshot: "0xc37f68e2", balanceOf: "0x70a08231", allowance: "0xdd62ed3e",
+        approve: "0x095ea7b3", mint: "0xa0712d68", redeemUnderlying: "0x852a12e3",
+        borrow: "0xc5ebeaec", repay: "0x0e752702", marketsInfo: "0x8e8f294b",
+        priceData: "0x72279ba1", enterMarkets: "0xc2998238", membership: "0x929fe9a1",
+        closeFactor: "0xe8755446", liqIncentive: "0x4ada90af",
+        faucet: "0xde5f72fd", wrap: "0xd0e30db0"
+      };
+      function padAddr(a) { return a.toLowerCase().replace("0x", "").padStart(64, "0"); }
+      function padUint(n) { return n.toString(16).padStart(64, "0"); }
+      function words(hex) {
+        var h = (hex || "0x").slice(2), out = [];
+        for (var i = 0; i + 64 <= h.length; i += 64) out.push(BigInt("0x" + h.slice(i, i + 64)));
+        return out;
+      }
+      function rawFloat(raw, dec) { return Number(raw) / Math.pow(10, dec); }
+      function parseUnits(str, dec) {
+        var t = String(str).trim();
+        if (!/^\d*(\.\d*)?$/.test(t) || t === "" || t === ".") return 0n;
+        var parts = t.split("."), whole = parts[0] || "0", frac = (parts[1] || "").slice(0, dec).padEnd(dec, "0");
+        return BigInt(whole) * (10n ** BigInt(dec)) + BigInt(frac || "0");
+      }
+      function formatUnits(raw, dec) {
+        var neg = raw < 0n; if (neg) raw = -raw;
+        var base = 10n ** BigInt(dec);
+        var whole = raw / base, frac = String(raw % base).padStart(dec, "0").replace(/0+$/, "");
+        return (neg ? "-" : "") + whole.toString() + (frac ? "." + frac : "");
+      }
+      function shortAddr(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
+      function effWallet(m) { return m.sym === "zkLTC" ? m.wallet + Math.max(0, m.native - 0.02) : m.wallet; }
+      function effWalletRaw(m) {
+        if (m.sym !== "zkLTC") return BigInt(m.walletRaw);
+        var buf = parseUnits("0.02", 18), nat = BigInt(m.nativeRaw);
+        return BigInt(m.walletRaw) + (nat > buf ? nat - buf : 0n);
+      }
+      function ageText(ts) {
+        if (!ts) return "—";
+        var sec = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+        if (sec < 3600) return Math.max(1, Math.floor(sec / 60)) + "m ago";
+        if (sec < 86400) return Math.floor(sec / 3600) + "h ago";
+        return Math.floor(sec / 86400) + "d ago";
+      }
+
+      function rpcBatch(reqs) {
+        return fetch(RPC_URL, {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify(reqs.map(function (r, i) {
+            return { jsonrpc: "2.0", id: i, method: r.method, params: r.params };
+          }))
+        }).then(function (res) { return res.json(); }).then(function (arr) {
+          var out = new Array(reqs.length);
+          arr.forEach(function (r) { out[r.id] = r; });
+          return out;
+        });
+      }
+      function ethCall(to, data) { return { method: "eth_call", params: [{ to: to, data: data }, "latest"] }; }
+
+      var refreshing = false;
+      function refreshChain() {
+        if (refreshing) return Promise.resolve();
+        refreshing = true;
+        var reqs = [], tags = [];
+        function add(req, tag) { reqs.push(req); tags.push(tag); }
+        add({ method: "eth_blockNumber", params: [] }, "block");
+        MARKETS.forEach(function (m) {
+          add(ethCall(m.market, SEL.cash), m.sym + ":cash");
+          add(ethCall(m.market, SEL.totalBorrows), m.sym + ":borrows");
+          add(ethCall(m.market, SEL.reserves), m.sym + ":reserves");
+          add(ethCall(m.market, SEL.exch), m.sym + ":exch");
+          add(ethCall(m.market, SEL.borrowRate), m.sym + ":brate");
+          add(ethCall(m.market, SEL.supplyRate), m.sym + ":srate");
+          add(ethCall(COMPTROLLER, SEL.marketsInfo + padAddr(m.market)), m.sym + ":info");
+          add(ethCall(ORACLE, SEL.priceData + padAddr(m.underlying)), m.sym + ":price");
+          if (account) {
+            add(ethCall(m.market, SEL.snapshot + padAddr(account)), m.sym + ":snap");
+            add(ethCall(m.underlying, SEL.balanceOf + padAddr(account)), m.sym + ":wallet");
+            add(ethCall(COMPTROLLER, SEL.membership + padAddr(account) + padAddr(m.market)), m.sym + ":member");
+          }
+        });
+        add(ethCall(COMPTROLLER, SEL.closeFactor), "close");
+        add(ethCall(COMPTROLLER, SEL.liqIncentive), "incentive");
+        if (account) add({ method: "eth_getBalance", params: [account, "latest"] }, "native");
+
+        return rpcBatch(reqs).then(function (res) {
+          var byTag = {};
+          res.forEach(function (r, i) { if (r && !r.error) byTag[tags[i]] = r.result; });
+          var block = byTag.block ? parseInt(byTag.block, 16) : 0;
+          var oracleTs = 0;
+          MARKETS.forEach(function (m) {
+            var cash = words(byTag[m.sym + ":cash"])[0];
+            var bor = words(byTag[m.sym + ":borrows"])[0];
+            var resv = words(byTag[m.sym + ":reserves"])[0];
+            if (cash !== undefined && bor !== undefined) {
+              m.cashRaw = cash.toString();
+              m.cash = rawFloat(cash, m.dec);
+              m.totalBorrowed = rawFloat(bor, m.dec);
+              m.totalSupplied = rawFloat(cash + bor - (resv || 0n), m.dec);
+            }
+            var exch = words(byTag[m.sym + ":exch"])[0];
+            if (exch !== undefined) m.exchRate = Number(exch) / 1e18;
+            var br = words(byTag[m.sym + ":brate"])[0];
+            if (br !== undefined) m.borrowRatePs = Number(br);
+            var sr = words(byTag[m.sym + ":srate"])[0];
+            if (sr !== undefined) m.supplyRatePs = Number(sr);
+            var info = words(byTag[m.sym + ":info"]);
+            if (info.length >= 3) { m.cf = Number(info[1]) / 1e18; m.borrowCap = rawFloat(info[2], m.dec); }
+            var pd = words(byTag[m.sym + ":price"]);
+            if (pd.length >= 2 && pd[0] > 0n) { m.price = Number(pd[0]) / 1e18; m.oracleUpdated = Number(pd[1]); }
+            if (m.oracleUpdated > oracleTs) oracleTs = m.oracleUpdated;
+            if (account) {
+              var snap = words(byTag[m.sym + ":snap"]);
+              if (snap.length >= 3) {
+                var supRaw = snap[0] * snap[2] / (10n ** 18n);
+                positions[m.sym].suppliedRaw = supRaw.toString();
+                positions[m.sym].supplied = rawFloat(supRaw, m.dec);
+                positions[m.sym].borrowedRaw = snap[1].toString();
+                positions[m.sym].borrowed = rawFloat(snap[1], m.dec);
+              }
+              var wal = words(byTag[m.sym + ":wallet"])[0];
+              if (wal !== undefined) { m.walletRaw = wal.toString(); m.wallet = rawFloat(wal, m.dec); }
+              var mem = words(byTag[m.sym + ":member"])[0];
+              if (mem !== undefined) m.entered = mem !== 0n;
+            }
+          });
+          var cf = words(byTag.close)[0];
+          if (cf !== undefined) CLOSE_FACTOR = Number(cf) / 1e18;
+          var inc = words(byTag.incentive)[0];
+          if (inc !== undefined) LIQ_INCENTIVE = Number(inc) / 1e18 - 1;
+          if (account && byTag.native) {
+            var zk = market("zkLTC");
+            zk.nativeRaw = BigInt(byTag.native).toString();
+            zk.native = rawFloat(BigInt(byTag.native), 18);
+          }
+          var live = document.getElementById("liveChip");
+          live.className = "chip";
+          live.innerHTML = "<i></i> Live · block " + block.toLocaleString("en-US");
+          var oc = document.getElementById("oracleChip");
+          var ageSec = oracleTs ? Math.floor(Date.now() / 1000) - oracleTs : 0;
+          if (ageSec > 7 * 86400) { oc.className = "chip warn"; oc.innerHTML = "<i></i> Oracle stale · refresh needed"; }
+          else { oc.className = "chip"; oc.innerHTML = "<i></i> Oracle updated " + ageText(oracleTs); }
+          document.getElementById("paramClose").textContent = (CLOSE_FACTOR * 100).toFixed(0) + "%";
+          document.getElementById("paramIncentive").textContent = (LIQ_INCENTIVE * 100).toFixed(0) + "%";
+          refreshing = false;
+          renderAll();
+        }).catch(function () {
+          refreshing = false;
+          var live = document.getElementById("liveChip");
+          live.className = "chip warn";
+          live.innerHTML = "<i></i> RPC unreachable · last known state";
+        });
+      }
+
+      /* ---- Wallet ---- */
+      function hasWallet() { return typeof window.ethereum !== "undefined"; }
+      function setWalletUi() {
+        document.getElementById("walletLabel").textContent = account ? shortAddr(account) : "Connect wallet";
+        document.getElementById("walletDot").style.display = account ? "" : "none";
+      }
+      function ensureChain() {
+        return window.ethereum.request({ method: "eth_chainId" }).then(function (cid) {
+          if (parseInt(cid, 16) === CHAIN_ID) return;
+          return window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] })
+            .catch(function (e) {
+              if (e && e.code === 4902) {
+                return window.ethereum.request({
+                  method: "wallet_addEthereumChain",
+                  params: [{
+                    chainId: CHAIN_HEX, chainName: "LitVM LiteForge Testnet",
+                    nativeCurrency: { name: "zkLTC", symbol: "zkLTC", decimals: 18 },
+                    rpcUrls: [RPC_URL], blockExplorerUrls: [EXPLORER]
+                  }]
+                });
+              }
+              throw e;
+            });
+        });
+      }
+      function connectWallet() {
+        if (!hasWallet()) {
+          toast("No wallet detected", "Open this page inside your wallet app's browser so it can connect and sign on LiteForge.", true);
+          return Promise.reject(new Error("no wallet"));
+        }
+        return window.ethereum.request({ method: "eth_requestAccounts" }).then(function (accs) {
+          account = accs[0];
+          return ensureChain();
+        }).then(function () {
+          setWalletUi();
+          toast("Wallet connected", shortAddr(account) + " on LitVM LiteForge Testnet (Chain 4441).");
+          return refreshChain();
+        }).catch(function (e) {
+          if (e && e.code === 4001) toast("Connection rejected", "The wallet request was declined.", true);
+          else if (e && e.message !== "no wallet") toast("Connection failed", String(e.message || e).slice(0, 140), true);
+          throw e;
+        });
+      }
+      function requireWallet() {
+        if (account && hasWallet()) return ensureChain();
+        return connectWallet();
+      }
+
+      /* ---- Transactions ---- */
+      function waitReceipt(hash) {
+        var tries = 0;
+        function poll() {
+          return rpcBatch([{ method: "eth_getTransactionReceipt", params: [hash] }]).then(function (res) {
+            var r = res[0] && res[0].result;
+            if (r) {
+              if (r.status === "0x0") throw new Error("Transaction reverted on-chain");
+              return r;
+            }
+            if (++tries > 60) throw new Error("Timed out waiting for confirmation");
+            return new Promise(function (done) { setTimeout(done, 2000); }).then(poll);
+          });
+        }
+        return poll();
+      }
+      function sendTx(to, data, valueWei) {
+        var tx = { from: account, to: to, data: data };
+        if (valueWei && valueWei > 0n) tx.value = "0x" + valueWei.toString(16);
+        return window.ethereum.request({ method: "eth_sendTransaction", params: [tx] }).then(function (hash) {
+          return waitReceipt(hash).then(function () { return hash; });
+        });
+      }
+      function allowanceOf(m) {
+        return rpcBatch([ethCall(m.underlying, SEL.allowance + padAddr(account) + padAddr(m.market))])
+          .then(function (res) { return words(res[0] && res[0].result)[0] || 0n; });
+      }
+      function ensureAllowance(m, amtRaw) {
+        return allowanceOf(m).then(function (al) {
+          if (al >= amtRaw) return null;
+          return sendTx(m.underlying, SEL.approve + padAddr(m.market) + padUint(amtRaw));
+        });
+      }
+      function ensureWrapped(m, amtRaw) {
+        if (m.sym !== "zkLTC") return Promise.resolve(null);
+        var have = BigInt(m.walletRaw);
+        if (have >= amtRaw) return Promise.resolve(null);
+        return sendTx(m.underlying, SEL.wrap, amtRaw - have).then(function (h) {
+          m.walletRaw = amtRaw.toString();
+          return h;
+        });
+      }
+      function ensureEntered(markets) {
+        var todo = markets.filter(function (m) { return !m.entered; });
+        if (!todo.length) return Promise.resolve(null);
+        var data = SEL.enterMarkets + padUint(32n) + padUint(BigInt(todo.length)) +
+          todo.map(function (m) { return padAddr(m.market); }).join("");
+        return sendTx(COMPTROLLER, data).then(function (h) {
+          todo.forEach(function (m) { m.entered = true; });
+          return h;
+        });
+      }
+      function txError(e) {
+        if (e && e.code === 4001) return "Transaction rejected in the wallet.";
+        return String((e && e.message) || e).slice(0, 180);
+      }
+
+
+      /* ---------------- Derived position stats ---------------- */
+      function totals() {
+        var supUsd = 0, borUsd = 0, power = 0, earnRate = 0, costRate = 0;
+        MARKETS.forEach(function (m) {
+          var p = positions[m.sym];
+          var s = p.supplied * shockedPrice(m), b = p.borrowed * m.price;
+          supUsd += s; borUsd += b;
+          if (m.entered) power += s * m.cf;
+          earnRate += p.supplied * m.price * supplyApy(m);
+          costRate += b * borrowApy(m);
+        });
+        var hf = borUsd > 0 ? power / borUsd : Infinity;
+        var limitUsed = power > 0 ? borUsd / power : 0;
+        var netApy = supUsd > 0 ? (earnRate - costRate) / supUsd : 0;
+        return { supUsd: supUsd, borUsd: borUsd, power: power, hf: hf, limitUsed: limitUsed, netApy: netApy, avail: Math.max(0, power - borUsd) };
+      }
+
+      function liquidationPrice() {
+        var t = totals();
+        if (t.borUsd === 0) return null;
+        var main = null;
+        MARKETS.forEach(function (m) {
+          if (m.entered && positions[m.sym].supplied > 0 && (!main || positions[m.sym].supplied * shockedPrice(m) > positions[main.sym].supplied * shockedPrice(main))) main = m;
+        });
+        if (!main) return null;
+        var othersPower = 0;
+        MARKETS.forEach(function (m) {
+          if (m.sym !== main.sym && m.entered) othersPower += positions[m.sym].supplied * shockedPrice(m) * m.cf;
+        });
+        var p = positions[main.sym];
+        var px = (t.borUsd - othersPower) / (p.supplied * main.cf);
+        return { sym: main.sym, price: px, now: shockedPrice(main) };
+      }
+
+      /* Gauge color: smooth red → amber → green as health factor improves */
+      function hfColor(hf) {
+        function mix(c1, c2, k) {
+          return "rgb(" + Math.round(c1[0] + (c2[0] - c1[0]) * k) + "," + Math.round(c1[1] + (c2[1] - c1[1]) * k) + "," + Math.round(c1[2] + (c2[2] - c1[2]) * k) + ")";
+        }
+        var red = [224, 101, 95], amber = [217, 164, 65], green = [92, 185, 138];
+        if (hf < 1.3) return mix(red, amber, Math.max(0, Math.min(1, (hf - 0.8) / 0.5)));
+        return mix(amber, green, Math.max(0, Math.min(1, (hf - 1.3) / 0.5)));
+      }
+
+      function coinEl(m, size) {
+        var px = size || 44;
+        return '<div class="coin" style="width:' + px + 'px;height:' + px + 'px">' + markSvg(m, Math.round(px * 0.58)) + "</div>";
+      }
+
+      function logActivity(title, sub, hash) {
+        activityLog.unshift({ title: title, sub: sub, time: new Date(), hash: hash || null });
+      }
+
+      /* ---------------- Toasts ---------------- */
+      function toast(title, sub, red, hash) {
+        var box = document.getElementById("toasts");
+        var el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = '<div class="ic' + (red ? " red" : "") + '">' + (red ? "!" : "✓") + '</div><div><b></b><span></span></div>';
+        el.querySelector("b").textContent = title;
+        el.querySelector("span").textContent = sub;
+        if (hash) {
+          var a = document.createElement("a");
+          a.href = EXPLORER + "/tx/" + hash; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = " View on explorer";
+          el.querySelector("span").appendChild(a);
+        }
+        box.appendChild(el);
+        setTimeout(function () { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(function () { el.remove(); }, 320); }, 4600);
+      }
+
+      /* ---------------- Sliding segmented indicators ---------------- */
+      function slideInd(container) {
+        if (!container) return;
+        var ind = container.querySelector(".tab-ind");
+        var act = container.querySelector('[aria-selected="true"]');
+        if (!ind || !act) return;
+        ind.style.left = act.offsetLeft + "px";
+        ind.style.width = act.offsetWidth + "px";
+      }
+
+      /* ---------------- View navigation ---------------- */
+      var view = "markets";       // portfolio | markets | detail | borrow
+      var mktContext = "earn";      // earn | lend — which flavor of the markets list
+      var detailFrom = "earn";
+      var VIEWS = { portfolio: "view-portfolio", markets: "view-markets", detail: "view-detail", borrow: "view-borrow" };
+
+      function showView(v) {
+        view = v;
+        Object.keys(VIEWS).forEach(function (k) {
+          document.getElementById(VIEWS[k]).hidden = k !== v;
+        });
+        document.querySelectorAll("[data-nav]").forEach(function (b) {
+          var key = b.getAttribute("data-nav");
+          var active = key === v || (v === "markets" && key === mktContext) || (v === "detail" && key === detailFrom);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.getElementById("tradeFab").classList.toggle("show", v === "detail");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-nav]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var key = b.getAttribute("data-nav");
+          if (key === "portfolio") showView("portfolio");
+          else if (key === "borrow") { refreshBorrow(); showView("borrow"); }
+          else { mktContext = key; renderMarketsHead(); renderMarkets(); showView("markets"); requestAnimationFrame(function () { slideInd(document.getElementById("filterSeg")); }); }
+        });
+      });
+      document.getElementById("brandHome").addEventListener("click", function (e) { e.preventDefault(); mktContext = "earn"; renderMarketsHead(); renderMarkets(); showView("markets"); requestAnimationFrame(function () { slideInd(document.getElementById("filterSeg")); }); });
+
+      /* ---------------- Portfolio rendering ---------------- */
+      function renderStats() {
+        var ts = 0, tb = 0;
+        MARKETS.forEach(function (m) { ts += m.totalSupplied * m.price; tb += m.totalBorrowed * m.price; });
+        document.getElementById("statSupplied").textContent = fmtUsd(ts);
+        document.getElementById("statBorrowed").textContent = fmtUsd(tb);
+        document.getElementById("statUtil").textContent = ts > 0 ? (tb / ts * 100).toFixed(1) + "%" : "—";
+      }
+
+      function positionItemHtml(m, kind) {
+        var p = positions[m.sym];
+        if (kind === "sup") {
+          return '<div class="my-item">' + coinEl(m, 32) + '<div><b style="font-size:.9rem">' + m.sym + '</b><div style="font-size:.74rem;color:var(--ink-3);font-weight:600">Supplied · ' + fmtPct(supplyApy(m)) + ' APY</div></div><div class="amt"><b class="mono">' + fmtAmt(p.supplied) + '</b><span class="mono">' + fmtUsd(p.supplied * shockedPrice(m)) + '</span></div><button type="button" class="mini-btn" data-act="withdraw" data-sym="' + m.sym + '">Withdraw</button></div>';
+        }
+        return '<div class="my-item">' + coinEl(m, 32) + '<div><b style="font-size:.9rem">' + m.sym + '</b><div style="font-size:.74rem;color:var(--ink-3);font-weight:600">Borrowed · ' + fmtPct(borrowApy(m)) + ' APY</div></div><div class="amt"><b class="mono">' + fmtAmt(p.borrowed) + '</b><span class="mono">' + fmtUsd(p.borrowed * m.price) + '</span></div><button type="button" class="mini-btn" data-act="repay" data-sym="' + m.sym + '">Repay</button></div>';
+      }
+
+      function renderPosition() {
+        var t = totals();
+        /* Summary cards */
+        document.getElementById("pfNetApy").textContent = t.supUsd > 0 ? fmtPct(t.netApy) : "—";
+        var nav = t.supUsd - t.borUsd;
+        document.getElementById("pfRoe").textContent = (t.supUsd > 0 && nav > 0) ? fmtPct(t.netApy * t.supUsd / nav) : "—";
+        document.getElementById("pfSupplied").textContent = fmtUsdFull(t.supUsd);
+        document.getElementById("pfBorrowed").textContent = fmtUsdFull(t.borUsd);
+        document.getElementById("pfNav").textContent = fmtUsdFull(nav);
+        document.getElementById("pfAvail").textContent = fmtUsdFull(t.avail);
+        document.getElementById("borrowNetApy").textContent = t.supUsd > 0 ? fmtPct(t.netApy) : "—";
+
+        /* Gauge */
+        var hfNum = document.getElementById("hfNum");
+        var hfBadge = document.getElementById("hfBadge");
+        var arc = document.getElementById("hfArc");
+        var ARC_LEN = 264;
+        var liquidatable = t.borUsd > 0 && t.hf < 1.0;
+        if (t.borUsd === 0) {
+          hfNum.innerHTML = "— <small>no debt</small>";
+          hfBadge.className = "hf-badge none"; hfBadge.textContent = "No borrows";
+          arc.style.strokeDashoffset = String(ARC_LEN);
+          arc.style.stroke = "#34332b";
+          arc.style.filter = "none";
+        } else {
+          hfNum.textContent = t.hf.toFixed(2);
+          var frac = Math.min(1, t.hf / 2.2);
+          var col = hfColor(t.hf);
+          arc.style.strokeDashoffset = String(ARC_LEN * (1 - frac));
+          arc.style.stroke = col;
+          arc.style.filter = "none";
+          if (t.hf >= 1.5) { hfBadge.className = "hf-badge safe"; hfBadge.textContent = "Safe"; }
+          else if (t.hf >= 1.1) { hfBadge.className = "hf-badge warn"; hfBadge.textContent = "Caution"; }
+          else if (t.hf >= 1.0) { hfBadge.className = "hf-badge warn"; hfBadge.textContent = "Near liquidation"; }
+          else { hfBadge.className = "hf-badge risk"; hfBadge.textContent = "Liquidatable"; }
+        }
+        document.getElementById("mySupplied").textContent = fmtUsdFull(t.supUsd);
+        document.getElementById("myPower").textContent = fmtUsdFull(t.power);
+        document.getElementById("myBorrowed").textContent = fmtUsdFull(t.borUsd);
+        document.getElementById("myAvail").textContent = fmtUsdFull(t.avail);
+        document.getElementById("limitPct").textContent = (t.limitUsed * 100).toFixed(1) + "%";
+        var fill = document.getElementById("limitFill");
+        fill.style.width = Math.min(100, t.limitUsed * 100) + "%";
+        fill.className = "limit-fill" + (t.limitUsed >= 0.85 ? " hot" : "");
+
+        var lp = liquidationPrice();
+        var lpEl = document.getElementById("liqPrice");
+        if (!lp) lpEl.textContent = "—";
+        else if (lp.price <= 0) lpEl.innerHTML = "— <small>(covered by other collateral)</small>";
+        else lpEl.innerHTML = fmtUsdFull(lp.price) + " <small>" + lp.sym + " · now " + fmtUsd(lp.now) + "</small>";
+
+        /* Liquidation box */
+        var box = document.getElementById("liqBox");
+        if (liquidatable) {
+          var closeUsd = t.borUsd * CLOSE_FACTOR;
+          var seizeUsd = closeUsd * (1 + LIQ_INCENTIVE);
+          var seizeTxt = fmtUsdFull(seizeUsd);
+          if (lp) {
+            var main = market(lp.sym);
+            var seizeAmt = seizeUsd / shockedPrice(main);
+            seizeTxt += " (" + fmtAmt(Math.min(seizeAmt, positions[lp.sym].supplied)) + " " + lp.sym + ")";
+          }
+          document.getElementById("liqClose").textContent = fmtUsdFull(closeUsd);
+          document.getElementById("liqSeize").textContent = seizeTxt;
+          document.getElementById("liqRemain").textContent = fmtUsdFull(t.borUsd - closeUsd);
+          box.classList.add("show");
+        } else {
+          box.classList.remove("show");
+        }
+
+        /* Positions + deposits lists */
+        var hasPos = MARKETS.some(function (m) { return positions[m.sym].supplied > 0 || positions[m.sym].borrowed > 0; });
+        var anyEntered = MARKETS.some(function (m) { return m.entered && positions[m.sym].supplied > 0; });
+        var posEmpty = document.getElementById("posEmpty");
+        if (!hasPos) {
+          posEmpty.style.display = "block";
+          posEmpty.innerHTML = account
+            ? 'Nothing supplied yet. Open <b>Markets</b>, pick an asset and deposit — your collateral starts earning and unlocks borrowing power.'
+            : 'Connect your wallet to see your on-chain position, or open <b>Markets</b>, pick an asset and deposit.';
+        } else if (!anyEntered) {
+          posEmpty.style.display = "block";
+          posEmpty.innerHTML = 'Your supplied assets are not yet enabled as collateral, so borrowing power reads zero. Depositing or borrowing from any market enables it automatically (one <b>enterMarkets</b> transaction).';
+        } else {
+          posEmpty.style.display = "none";
+        }
+        document.getElementById("myList").innerHTML = MARKETS.filter(function (m) { return positions[m.sym].supplied > 0 || positions[m.sym].borrowed > 0; }).map(function (m) {
+          var parts = [];
+          if (positions[m.sym].supplied > 0) parts.push(positionItemHtml(m, "sup"));
+          if (positions[m.sym].borrowed > 0) parts.push(positionItemHtml(m, "bor"));
+          return parts.join("");
+        }).join("");
+        var deps = MARKETS.filter(function (m) { return positions[m.sym].supplied > 0; });
+        document.getElementById("depositList").innerHTML = deps.map(function (m) { return positionItemHtml(m, "sup"); }).join("");
+        document.getElementById("depositEmpty").style.display = deps.length ? "none" : "block";
+
+        renderRewards();
+        renderActivity();
+      }
+
+      function renderRewards() {
+        var t = totals();
+        document.getElementById("rwAccrued").textContent = fmtUsdFull(t.supUsd);
+      }
+
+      function renderActivity() {
+        var list = document.getElementById("activityList");
+        document.getElementById("activityEmpty").style.display = activityLog.length ? "none" : "block";
+        list.innerHTML = activityLog.slice(0, 20).map(function (a) {
+          var hh = String(a.time.getHours()).padStart(2, "0"), mm = String(a.time.getMinutes()).padStart(2, "0");
+          return '<div class="act-item"><span class="act-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12.5 9.5 18 20 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b></b><span></span></div><time>' + hh + ":" + mm + "</time></div>";
+        }).join("");
+        Array.prototype.forEach.call(list.children, function (row, i) {
+          row.querySelector("b").textContent = activityLog[i].title;
+          row.querySelector("span").textContent = activityLog[i].sub;
+          if (activityLog[i].hash) {
+            var a = document.createElement("a");
+            a.href = EXPLORER + "/tx/" + activityLog[i].hash; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = " · explorer";
+            a.style.color = "var(--blue-deep)"; a.style.fontWeight = "700";
+            row.querySelector("span").appendChild(a);
+          }
+        });
+      }
+
+      /* Portfolio underline tabs */
+      document.querySelectorAll("[data-ptab]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-ptab]").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+          ["positions", "deposits", "rewards", "activity"].forEach(function (k) {
+            document.getElementById("pane-" + k).hidden = k !== b.getAttribute("data-ptab");
+          });
+          if (b.getAttribute("data-ptab") === "rewards") renderRewards();
+        });
+      });
+
+      /* ---------------- Markets list ---------------- */
+      var filter = "all", query = "";
+      var ICON_EARN = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 19a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 15V4M8 7.5 12 3.8l4 3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var ICON_LEND = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 12.5 7.5 4.2 7.5-4.2M4.5 16.5 12 20.7l7.5-4.2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+
+      function renderMarketsHead() {
+        document.getElementById("mktTitle").textContent = "Markets";
+        document.getElementById("mktSub").textContent = "Supply and borrow across four Leander markets on LitVM.";
+        document.getElementById("backLabel").textContent = "Back to markets";
+      }
+
+      function renderMarkets() {
+        var rows = MARKETS.filter(function (m) {
+          var matchQ = (m.sym + " " + m.name).toLowerCase().indexOf(query) !== -1;
+          var matchF = filter === "all" || positions[m.sym].supplied > 0 || positions[m.sym].borrowed > 0;
+          return matchQ && matchF;
+        });
+        document.getElementById("marketList").innerHTML = rows.map(function (m) {
+          var u = util(m);
+          var liqUsd = m.cash * m.price;
+          return '<article class="mkt-row" data-open="' + m.sym + '" tabindex="0" role="button" aria-label="Open ' + m.sym + ' market detail">' +
+            '<div class="mkt-asset">' + coinEl(m, 38) +
+              '<div><div class="sym">' + m.sym + '</div><div class="nm">' + m.name + ' · CF ' + (m.cf * 100).toFixed(0) + '%</div></div></div>' +
+            '<div class="mkt-cell"><div class="k">Price</div><div class="v">' + fmtUsdFull(m.price) + '</div></div>' +
+            '<div class="mkt-cell"><div class="k">Total supply</div><div class="v">' + fmtUsd(m.totalSupplied * m.price) + '<small>' + fmtAmt(m.totalSupplied) + ' ' + m.sym + '</small></div></div>' +
+            '<div class="mkt-cell"><div class="k">Liquidity</div><div class="v">' + fmtUsd(liqUsd) + '<small>' + fmtAmt(m.cash) + ' ' + m.sym + '</small></div></div>' +
+            '<div class="mkt-cell"><div class="k">Supply APY</div><div class="v sup">' + fmtPct(supplyApy(m)) + '</div></div>' +
+            '<div class="mkt-cell"><div class="k">Borrow APY</div><div class="v">' + fmtPct(borrowApy(m)) + '</div></div>' +
+            '<div class="mkt-cell"><div class="k">Utilization</div><div class="v"><span class="util"><span>' + (u * 100).toFixed(1) + '%</span><span class="util-track"><span class="util-fill' + (u > RATE.kink ? ' hot' : '') + '" style="width:' + (u * 100).toFixed(1) + '%"></span></span></span></div></div>' +
+            '<div class="mkt-row-actions">' +
+              '<button type="button" class="btn-act primary" data-act="supply" data-sym="' + m.sym + '">Deposit</button>' +
+              '<button type="button" class="btn-act ghost" data-act="borrow" data-sym="' + m.sym + '">Borrow</button>' +
+            '</div>' +
+          '</article>';
+        }).join("");
+        document.getElementById("noResults").hidden = rows.length > 0;
+      }
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        query = e.target.value.trim().toLowerCase();
+        renderMarkets();
+      });
+      var filterSeg = document.getElementById("filterSeg");
+      filterSeg.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-filter]");
+        if (!b) return;
+        filter = b.getAttribute("data-filter");
+        this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+        slideInd(this);
+        renderMarkets();
+      });
+      document.getElementById("marketList").addEventListener("click", function (e) {
+        if (e.target.closest("[data-act]")) return; // action buttons handled globally
+        var card = e.target.closest("[data-open]");
+        if (card) openDetail(card.getAttribute("data-open"), "supply");
+      });
+      document.getElementById("marketList").addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var card = e.target.closest("[data-open]");
+        if (card) openDetail(card.getAttribute("data-open"), "supply");
+      });
+
+      /* ---------------- Market detail ---------------- */
+      var current = { sym: "zkLTC", mode: "supply" };
+
+      function openDetail(sym, mode) {
+        detailFrom = (view === "borrow") ? "borrow" : mktContext;
+        current = { sym: sym, mode: mode };
+        document.getElementById("amountInput").value = "";
+        document.getElementById("panelErr").className = "err";
+        buildModeSeg();
+        showView("detail");
+        renderDetail();
+        if (window.innerWidth <= 1020) openSheet();
+      }
+      document.getElementById("backBtn").addEventListener("click", function () {
+        closeSheet();
+        if (detailFrom === "borrow") { refreshBorrow(); showView("borrow"); }
+        else { mktContext = detailFrom; renderMarketsHead(); renderMarkets(); showView("markets"); requestAnimationFrame(function () { slideInd(filterSeg); }); }
+      });
+
+      function renderDetail() {
+        var m = market(current.sym);
+        var u = util(m);
+        document.getElementById("detailCoin").innerHTML = coinEl(m, 54);
+        document.getElementById("detailTitle").textContent = m.sym;
+        document.getElementById("detailSub").textContent = m.name + " · Oracle " + fmtUsdFull(m.price);
+        document.getElementById("detailSupplyApy").textContent = fmtPct(supplyApy(m));
+        document.getElementById("detailBorrowApy").textContent = fmtPct(borrowApy(m));
+        document.getElementById("dTotalSupply").textContent = fmtUsd(m.totalSupplied * m.price);
+        document.getElementById("dTotalSupplyAmt").textContent = fmtAmt(m.totalSupplied) + " " + m.sym;
+        document.getElementById("dLiquidity").textContent = fmtUsd(m.cash * m.price);
+        document.getElementById("dLiquidityAmt").textContent = fmtAmt(m.cash) + " " + m.sym;
+        document.getElementById("dUtil").textContent = (u * 100).toFixed(1) + "%";
+        document.getElementById("dCf").textContent = (m.cf * 100).toFixed(0) + "%";
+        document.getElementById("allocUsed").style.width = (u * 100).toFixed(1) + "%";
+        document.getElementById("allocBorVal").textContent = fmtUsd(m.totalBorrowed * m.price);
+        document.getElementById("allocAvailVal").textContent = fmtUsd(m.cash * m.price);
+        document.getElementById("allocPrice").textContent = fmtUsdFull(m.price);
+        var marker = document.getElementById("riskMarker");
+        marker.style.left = (u * 100).toFixed(1) + "%";
+        marker.setAttribute("data-label", "Utilization " + (u * 100).toFixed(1) + "%");
+        document.getElementById("rCf").textContent = (m.cf * 100).toFixed(0) + "%";
+        document.getElementById("rLt").textContent = (m.cf * 100).toFixed(0) + "%";
+        document.getElementById("panelCoin").innerHTML = coinEl(m, 40);
+        document.getElementById("amountSym").textContent = m.sym;
+        var cm = document.getElementById("cMarketAddr");
+        cm.textContent = m.shareSym + " · " + shortAddr(m.market);
+        cm.href = EXPLORER + "/address/" + m.market;
+        var cu = document.getElementById("cUndAddr");
+        cu.textContent = (m.sym === "zkLTC" ? "WzkLTC" : m.sym) + " · " + shortAddr(m.underlying);
+        cu.href = EXPLORER + "/address/" + m.underlying;
+        document.getElementById("cExch").textContent =
+          "1,000,000 " + m.shareSym + " = " + fmtAmt(m.exchRate * 1000000) + " " + m.sym;
+        document.getElementById("cCap").textContent = m.borrowCap > 0 ? fmtAmt(m.borrowCap) + " " + m.sym : "Unlimited";
+        document.getElementById("cOracleAge").textContent = fmtUsdFull(m.price) + " · " + ageText(m.oracleUpdated);
+        refreshPanel();
+        var fab = document.getElementById("tradeFab");
+        fab.textContent = TABNAMES[current.mode] + " " + m.sym;
+      }
+
+      /* ---------------- Transaction panel ---------------- */
+      var amountInput = document.getElementById("amountInput");
+      var panelErr = document.getElementById("panelErr");
+      var ctaBtn = document.getElementById("ctaBtn");
+      var MODES = {
+        supply:   { tabs: ["supply", "withdraw"] },
+        borrow:   { tabs: ["borrow", "repay"] },
+        withdraw: { tabs: ["supply", "withdraw"] },
+        repay:    { tabs: ["borrow", "repay"] }
+      };
+      var TABNAMES = { supply: "Deposit", withdraw: "Withdraw", borrow: "Borrow", repay: "Repay" };
+
+      function totalsLive() {
+        var supUsd = 0, borUsd = 0, power = 0;
+        MARKETS.forEach(function (m) {
+          var p = positions[m.sym];
+          supUsd += p.supplied * m.price; borUsd += p.borrowed * m.price;
+          if (m.entered) power += p.supplied * m.price * m.cf;
+        });
+        return { supUsd: supUsd, borUsd: borUsd, power: power, hf: borUsd > 0 ? power / borUsd : Infinity };
+      }
+      function maxAmount() {
+        var m = market(current.sym), p = positions[current.sym], t = totalsLive();
+        if (current.mode === "supply") return effWallet(m);
+        if (current.mode === "withdraw") {
+          var byCash = Math.min(p.supplied, m.cash);
+          if (t.borUsd === 0 || !m.entered) return byCash;
+          var removableUsd = Math.max(0, (t.power - t.borUsd * 1.05) / m.cf);
+          return Math.min(byCash, removableUsd / m.price);
+        }
+        if (current.mode === "borrow") {
+          var availUsd = Math.max(0, t.power - t.borUsd);
+          var capLeft = m.borrowCap > 0 ? Math.max(0, m.borrowCap - m.totalBorrowed) : Infinity;
+          return Math.min(availUsd / m.price, m.cash, capLeft);
+        }
+        if (current.mode === "repay") return Math.min(p.borrowed, effWallet(m));
+        return 0;
+      }
+      function balanceFor() {
+        var m = market(current.sym), p = positions[current.sym];
+        if (current.mode === "supply") return { label: m.sym === "zkLTC" ? "Wallet (native + WzkLTC)" : "Wallet balance", amt: effWallet(m) };
+        if (current.mode === "withdraw") return { label: "You supplied", amt: p.supplied };
+        if (current.mode === "borrow") return { label: "Available to borrow", amt: maxAmount() };
+        return { label: "Outstanding debt", amt: p.borrowed };
+      }
+      function buildModeSeg() {
+        var tabs = MODES[current.mode].tabs;
+        var container = document.getElementById("modeSeg");
+        container.innerHTML = '<span class="tab-ind" aria-hidden="true"></span>' + tabs.map(function (t) {
+          return '<button type="button" role="tab" data-mode="' + t + '" aria-selected="' + (t === current.mode) + '">' + TABNAMES[t] + "</button>";
+        }).join("");
+        requestAnimationFrame(function () { slideInd(container); });
+      }
+      document.getElementById("modeSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-mode]");
+        if (!b) return;
+        current.mode = b.getAttribute("data-mode");
+        buildModeSeg(); refreshPanel();
+        document.getElementById("tradeFab").textContent = TABNAMES[current.mode] + " " + current.sym;
+      });
+
+      function refreshPanel() {
+        if (view !== "detail") return;
+        var m = market(current.sym), p = positions[current.sym];
+        var verb = TABNAMES[current.mode];
+        document.getElementById("panelTitle").textContent = verb + " " + current.sym;
+        var subs = {
+          supply: "Earn " + fmtPct(supplyApy(m)) + " APY · CF " + (m.cf * 100).toFixed(0) + "%",
+          withdraw: "Back to your wallet · interest stays yours",
+          borrow: fmtPct(borrowApy(m)) + " variable APY · against your collateral",
+          repay: "Restore your health factor"
+        };
+        document.getElementById("panelSub").textContent = subs[current.mode];
+        var bal = balanceFor();
+        document.getElementById("balLabel").textContent = bal.label;
+        document.getElementById("balVal").textContent = fmtAmt(bal.amt) + " " + current.sym;
+        document.getElementById("balUsd").textContent = fmtUsdFull(bal.amt * m.price);
+
+        var amt = parseFloat(amountInput.value) || 0;
+        var amtUsd = amt * m.price;
+        document.getElementById("usdEst").textContent = fmtUsdFull(amtUsd);
+        var t = totalsLive();
+        var projPower = t.power, projBor = t.borUsd;
+        if (current.mode === "supply") projPower += amtUsd * m.cf;
+        if (current.mode === "withdraw") projPower -= amtUsd * m.cf;
+        if (current.mode === "borrow") projBor += amtUsd;
+        if (current.mode === "repay") projBor -= amtUsd;
+        var projHf = projBor > 0 ? projPower / projBor : Infinity;
+        var hfTxt = projBor <= 0 ? "—" : projHf.toFixed(2);
+
+        var lines = "";
+        if (current.mode === "supply" || current.mode === "withdraw") lines += '<div class="kv"><span class="k">Supply APY</span><span class="v mono" style="color:var(--blue)">' + fmtPct(supplyApy(m)) + "</span></div>";
+        if (current.mode === "borrow" || current.mode === "repay") lines += '<div class="kv"><span class="k">Borrow APY</span><span class="v mono" style="color:var(--red)">' + fmtPct(borrowApy(m)) + "</span></div>";
+        lines += '<div class="kv"><span class="k">Your supplied</span><span class="v mono">' + fmtAmt(p.supplied) + " " + current.sym + "</span></div>";
+        lines += '<div class="kv"><span class="k">Your borrowed</span><span class="v mono">' + fmtAmt(p.borrowed) + " " + current.sym + "</span></div>";
+        lines += '<div class="kv"><span class="k">Health factor after</span><span class="v mono">' + hfTxt + "</span></div>";
+        if (current.sym === "zkLTC" && current.mode === "supply") lines += '<div class="kv"><span class="k">Wrap</span><span class="v">Native zkLTC wraps to WzkLTC automatically</span></div>';
+        if (current.sym === "zkLTC" && (current.mode === "borrow" || current.mode === "withdraw")) lines += '<div class="kv"><span class="k">You receive</span><span class="v">WzkLTC (wrapped zkLTC)</span></div>';
+        lines += '<div class="kv"><span class="k">Network fee</span><span class="v mono">Paid in zkLTC <small>· set by wallet</small></span></div>';
+        document.getElementById("detailLines").innerHTML = lines;
+        ctaBtn.textContent = verb + " " + current.sym;
+        validatePanel(amt, projHf);
+      }
+      function validatePanel(amt, projHf) {
+        var m = market(current.sym), p = positions[current.sym];
+        var msg = "";
+        if (!account) {
+          panelErr.className = "err";
+          ctaBtn.disabled = false;
+          ctaBtn.textContent = "Connect wallet";
+          return;
+        }
+        if (amt > 0) {
+          if (current.mode === "supply" && amt > effWallet(m)) msg = "Amount exceeds your wallet balance of " + fmtAmt(effWallet(m)) + " " + current.sym + (current.sym === "zkLTC" ? "." : ". Claim more from the faucet.");
+          if (current.mode === "withdraw" && amt > p.supplied) msg = "You only have " + fmtAmt(p.supplied) + " " + current.sym + " supplied.";
+          if (current.mode === "withdraw" && amt > m.cash) msg = "Only " + fmtAmt(m.cash) + " " + current.sym + " is liquid in the pool right now.";
+          if (current.mode === "withdraw" && projHf !== Infinity && projHf < 1.05) msg = "Withdrawing this much would push your health factor too close to liquidation. Withdraw less or repay debt first.";
+          if (current.mode === "borrow" && amt > maxAmount()) msg = "Amount exceeds your available borrowing power, the pool's liquidity, or the borrow cap. Supply more collateral first.";
+          if (current.mode === "borrow" && projHf < 1.0) msg = "This borrow would put your health factor below 1.0 — not allowed.";
+          if (current.mode === "repay" && amt > p.borrowed) msg = "You only owe " + fmtAmt(p.borrowed) + " " + current.sym + ".";
+          if (current.mode === "repay" && amt > effWallet(m)) msg = "Not enough " + current.sym + " in your wallet to repay this amount.";
+        }
+        panelErr.textContent = msg;
+        panelErr.className = msg ? "err show" : "err";
+        ctaBtn.disabled = !(amt > 0) || !!msg;
+      }
+      function execute() {
+        var m = market(current.sym), p = positions[current.sym];
+        var sym = current.sym, mode = current.mode;
+        if (!account) { connectWallet().then(function () { refreshPanel(); }).catch(function () {}); return; }
+        var amtRaw = parseUnits(amountInput.value, m.dec);
+        if (amtRaw <= 0n) return;
+        if (mode === "supply" || mode === "repay") { var cap = effWalletRaw(m); if (amtRaw > cap) amtRaw = cap; }
+        if (mode === "repay" && amtRaw > BigInt(p.borrowedRaw)) amtRaw = BigInt(p.borrowedRaw);
+        if (mode === "withdraw" && amtRaw > BigInt(p.suppliedRaw)) amtRaw = BigInt(p.suppliedRaw);
+        var amt = rawFloat(amtRaw, m.dec);
+        var verbPast = { supply: "Deposited", withdraw: "Withdrew", borrow: "Borrowed", repay: "Repaid" }[mode];
+        ctaBtn.disabled = true;
+        ctaBtn.innerHTML = '<span class="spinner"></span> Confirm in wallet…';
+        var flow;
+        if (mode === "supply") {
+          flow = ensureChain()
+            .then(function () { return ensureEntered([m]); })
+            .then(function () { return ensureWrapped(m, amtRaw); })
+            .then(function () { return ensureAllowance(m, amtRaw); })
+            .then(function () { return sendTx(m.market, SEL.mint + padUint(amtRaw)); });
+        } else if (mode === "withdraw") {
+          flow = ensureChain().then(function () { return sendTx(m.market, SEL.redeemUnderlying + padUint(amtRaw)); });
+        } else if (mode === "borrow") {
+          var coll = MARKETS.filter(function (x) { return positions[x.sym].supplied > 0; });
+          flow = ensureChain()
+            .then(function () { return ensureEntered(coll); })
+            .then(function () { return sendTx(m.market, SEL.borrow + padUint(amtRaw)); });
+        } else {
+          flow = ensureChain()
+            .then(function () { return ensureWrapped(m, amtRaw); })
+            .then(function () { return ensureAllowance(m, amtRaw); })
+            .then(function () { return sendTx(m.market, SEL.repay + padUint(amtRaw)); });
+        }
+        flow.then(function (hash) {
+          logActivity(verbPast + " " + fmtAmt(amt) + " " + sym, fmtUsdFull(amt * m.price) + " · LiteForge Testnet", hash);
+          amountInput.value = "";
+          toast(verbPast + " " + fmtAmt(amt) + " " + sym, "Confirmed on LitVM LiteForge Testnet · " + fmtUsdFull(amt * m.price), false, hash);
+          return refreshChain();
+        }).catch(function (e) {
+          toast(verbPast.replace(/ed$/, "") + " failed", txError(e), true);
+        }).then(function () {
+          ctaBtn.disabled = false;
+          refreshPanel();
+        });
+      }
+      amountInput.addEventListener("input", refreshPanel);
+      document.getElementById("maxBtn").addEventListener("click", function () {
+        var m = market(current.sym), p = positions[current.sym];
+        if (current.mode === "supply") amountInput.value = formatUnits(effWalletRaw(m), m.dec);
+        else if (current.mode === "repay") amountInput.value = formatUnits(BigInt(p.borrowedRaw) < effWalletRaw(m) ? BigInt(p.borrowedRaw) : effWalletRaw(m), m.dec);
+        else amountInput.value = numStr(maxAmount());
+        refreshPanel();
+      });
+      document.getElementById("quickRow").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pct]");
+        if (!b) return;
+        var pct = parseFloat(b.getAttribute("data-pct")) / 100;
+        amountInput.value = numStr(maxAmount() * pct);
+        refreshPanel();
+      });
+      ctaBtn.addEventListener("click", execute);
+
+      /* Bottom sheet (mobile) */
+      var txPanel = document.getElementById("txPanel");
+      function openSheet() { txPanel.classList.add("open"); }
+      function closeSheet() { txPanel.classList.remove("open"); }
+      document.getElementById("tradeFab").addEventListener("click", openSheet);
+      document.getElementById("sheetClose").addEventListener("click", closeSheet);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+      /* Global action buttons (market cards, position lists) */
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        var mode = btn.getAttribute("data-act");
+        openDetail(btn.getAttribute("data-sym"), mode === "supply" ? "supply" : mode);
+      });
+
+      /* ---------------- Borrow / Multiply ---------------- */
+      var PAIRS = [ ["zkLTC", "tUSD"], ["tETH", "tUSD"], ["tBTC", "tUSD"], ["tUSD", "zkLTC"] ];
+      var collSel = document.getElementById("collSel");
+      var debtSel = document.getElementById("debtSel");
+      var collAmt = document.getElementById("collAmt");
+      var levSlider = document.getElementById("levSlider");
+
+      MARKETS.forEach(function (m) {
+        collSel.innerHTML += '<option value="' + m.sym + '">' + m.sym + " — " + m.name + "</option>";
+        debtSel.innerHTML += '<option value="' + m.sym + '">' + m.sym + " — " + m.name + "</option>";
+      });
+      collSel.value = "zkLTC"; debtSel.value = "tUSD";
+      document.getElementById("pairPicks").innerHTML = PAIRS.map(function (pr, i) {
+        var c = market(pr[0]), d = market(pr[1]);
+        return '<button type="button" class="pair-pick" data-pair="' + i + '" aria-pressed="' + (i === 0) + '"><span class="stack-ic">' + coinEl(c, 30) + coinEl(d, 30) + "</span>" + pr[0] + " → " + pr[1] + "</button>";
+      }).join("");
+      document.getElementById("pairPicks").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pair]");
+        if (!b) return;
+        var pr = PAIRS[parseInt(b.getAttribute("data-pair"), 10)];
+        collSel.value = pr[0]; debtSel.value = pr[1];
+        this.querySelectorAll(".pair-pick").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        refreshBorrow();
+      });
+
+      function borrowCalc() {
+        var c = market(collSel.value), d = market(debtSel.value);
+        var amt = parseFloat(collAmt.value) || 0;
+        var collUsd = amt * c.price;
+        var lev = parseFloat(levSlider.value);
+        var t = totalsLive();
+        var powerAfter = t.power + collUsd * c.cf;
+        var poolAvailUsd = d.cash * d.price;
+        var capLeftUsd = d.borrowCap > 0 ? Math.max(0, d.borrowCap - d.totalBorrowed) * d.price : Infinity;
+        var maxBorrowUsd = Math.max(0, Math.min(powerAfter - t.borUsd, poolAvailUsd, capLeftUsd));
+        var borrowUsd = collUsd * (lev - 1);
+        var borrowAmt = d.price > 0 ? borrowUsd / d.price : 0;
+        var debtAfter = t.borUsd + borrowUsd;
+        var hfAfter = debtAfter > 0 ? powerAfter / debtAfter : Infinity;
+        var othersPower = 0;
+        MARKETS.forEach(function (m) {
+          if (m.sym !== c.sym && m.entered) othersPower += positions[m.sym].supplied * m.price * m.cf;
+        });
+        var supAfter = positions[c.sym].supplied + amt;
+        var liqPx = (debtAfter > 0 && supAfter > 0) ? (debtAfter - othersPower) / (supAfter * c.cf) : null;
+        return { c: c, d: d, amt: amt, collUsd: collUsd, lev: lev, borrowUsd: borrowUsd, borrowAmt: borrowAmt, maxBorrowUsd: maxBorrowUsd, hfAfter: hfAfter, liqPx: liqPx };
+      }
+      function paintLevSlider() {
+        var c = market(collSel.value);
+        var lev = parseFloat(levSlider.value);
+        var maxLev = parseFloat(levSlider.max);
+        var pct = maxLev > 1 ? (lev - 1) / (maxLev - 1) * 100 : 0;
+        levSlider.style.setProperty("--fill", "linear-gradient(90deg, #0b5cff 0%, #00d5ff " + pct + "%, #232b3d " + pct + "%)");
+        document.getElementById("levVal").textContent = lev.toFixed(2) + "×";
+      }
+      function refreshBorrow() {
+        var c = market(collSel.value), d = market(debtSel.value);
+        var cfMax = 1 / (1 - c.cf);
+        var amt = parseFloat(collAmt.value) || 0;
+        var collUsd = amt * c.price;
+        var t = totalsLive();
+        var poolAvailUsd = d.cash * d.price;
+        var capLeftUsd2 = d.borrowCap > 0 ? Math.max(0, d.borrowCap - d.totalBorrowed) * d.price : Infinity;
+        var maxBorrowUsd = Math.max(0, Math.min(t.power + collUsd * c.cf - t.borUsd, poolAvailUsd, capLeftUsd2));
+        var levCap = collUsd > 0 ? Math.min(cfMax, 1 + maxBorrowUsd / collUsd) : cfMax;
+        levSlider.max = Math.max(1.05, Math.floor(levCap * 20) / 20).toFixed(2);
+        if (parseFloat(levSlider.value) > parseFloat(levSlider.max)) levSlider.value = levSlider.max;
+        document.getElementById("levMaxLbl").textContent = "max " + parseFloat(levSlider.max).toFixed(2) + "× for this pair";
+        document.getElementById("pairStack").innerHTML = coinEl(c, 34) + coinEl(d, 34);
+        document.getElementById("pairTitle").textContent = c.sym + " → " + d.sym;
+        var pairNet = supplyApy(c) - borrowApy(d);
+        document.getElementById("pairNetApy").textContent = fmtPct(pairNet);
+        document.getElementById("collSym").textContent = c.sym;
+        document.getElementById("collWallet").textContent = fmtAmt(effWallet(c)) + " " + c.sym;
+        document.getElementById("collUsd").textContent = fmtUsdFull(collUsd);
+
+        var bc = borrowCalc();
+        document.getElementById("bwAmount").textContent = bc.borrowAmt > 0 ? fmtAmt(bc.borrowAmt) + " " + d.sym + " (" + fmtUsdFull(bc.borrowUsd) + ")" : "—";
+        document.getElementById("bwPrice").textContent = fmtUsdFull(c.price) + " · " + c.sym;
+        document.getElementById("bwLiq").textContent = bc.liqPx === null ? "—" : (bc.liqPx <= 0 ? "— (covered by other collateral)" : fmtUsdFull(bc.liqPx) + " · " + c.sym);
+        document.getElementById("bwHf").textContent = bc.borrowUsd > 0 || t.borUsd > 0 ? (isFinite(bc.hfAfter) ? bc.hfAfter.toFixed(2) : "—") : "—";
+        paintLevSlider();
+
+        var err = "";
+        if (collSel.value === debtSel.value) err = "Collateral and debt must be different assets.";
+        else if (amt > effWallet(c)) err = "Amount exceeds your wallet balance of " + fmtAmt(effWallet(c)) + " " + c.sym + ". Claim more from the faucet.";
+        else if (bc.borrowUsd > bc.maxBorrowUsd + 0.01) err = "This leverage borrows more than your borrowing power or the pool's liquidity allows.";
+        var bErr = document.getElementById("borrowErr");
+        bErr.textContent = err;
+        bErr.className = err ? "err show" : "err";
+        var cta = document.getElementById("borrowCta");
+        if (!account) { cta.disabled = false; cta.textContent = "Connect wallet"; }
+        else {
+          cta.disabled = !(amt > 0) || !!err;
+          cta.textContent = bc.borrowUsd > 0 ? "Multiply · borrow " + fmtAmt(bc.borrowAmt) + " " + d.sym : "Supply " + fmtAmt(Math.max(amt, 0)) + " " + c.sym;
+        }
+      }
+      collSel.addEventListener("change", refreshBorrow);
+      debtSel.addEventListener("change", refreshBorrow);
+      collAmt.addEventListener("input", refreshBorrow);
+      levSlider.addEventListener("input", refreshBorrow);
+      document.getElementById("collMax").addEventListener("click", function () {
+        collAmt.value = formatUnits(effWalletRaw(market(collSel.value)), market(collSel.value).dec);
+        refreshBorrow();
+      });
+      document.getElementById("borrowCta").addEventListener("click", function () {
+        if (!account) { connectWallet().then(function () { refreshBorrow(); }).catch(function () {}); return; }
+        var bc = borrowCalc();
+        if (!(bc.amt > 0)) return;
+        var btn = this, c = bc.c, d = bc.d;
+        var collRaw = parseUnits(collAmt.value, c.dec);
+        var capRaw = effWalletRaw(c); if (collRaw > capRaw) collRaw = capRaw;
+        var borrowRaw = parseUnits(String(bc.borrowAmt), d.dec);
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Supplying collateral…';
+        ensureChain()
+          .then(function () { return ensureEntered([c]); })
+          .then(function () { return ensureWrapped(c, collRaw); })
+          .then(function () { return ensureAllowance(c, collRaw); })
+          .then(function () { return sendTx(c.market, SEL.mint + padUint(collRaw)); })
+          .then(function (hash) {
+            logActivity("Supplied " + fmtAmt(bc.amt) + " " + c.sym, "Multiply collateral · LiteForge Testnet", hash);
+            if (borrowRaw <= 0n) return hash;
+            btn.innerHTML = '<span class="spinner"></span> Borrowing ' + d.sym + "…";
+            return sendTx(d.market, SEL.borrow + padUint(borrowRaw));
+          })
+          .then(function (hash) {
+            if (borrowRaw > 0n) logActivity("Borrowed " + fmtAmt(bc.borrowAmt) + " " + d.sym, "Multiply debt · " + bc.lev.toFixed(2) + "× · LiteForge Testnet", hash);
+            collAmt.value = ""; levSlider.value = "1";
+            toast("Multiply position opened", "Supplied " + fmtAmt(bc.amt) + " " + c.sym + (borrowRaw > 0n ? " and borrowed " + fmtAmt(bc.borrowAmt) + " " + d.sym + " at " + bc.lev.toFixed(2) + "×" : "") + " on LiteForge Testnet.", false, hash);
+            return refreshChain();
+          })
+          .catch(function (e) {
+            toast("Multiply failed", txError(e), true);
+            return refreshChain();
+          })
+          .then(function () { btn.disabled = false; refreshBorrow(); });
+      });
+
+      /* ---------------- Price shock slider ---------------- */
+      var shockSlider = document.getElementById("shockSlider");
+      var shockVal = document.getElementById("shockVal");
+      var shockNote = document.getElementById("shockNote");
+      var shockReset = document.getElementById("shockReset");
+      var wasLiquidatable = false;
+
+      function paintSlider() {
+        var pct = parseInt(shockSlider.value, 10);
+        var mid = 50, pos = pct + 50;
+        var col = pct < 0 ? "rgba(221,53,64,.6)" : pct > 0 ? "rgba(46,230,168,.55)" : "rgba(11,92,255,.45)";
+        var from = Math.min(mid, pos), to = Math.max(mid, pos);
+        shockSlider.style.setProperty("--fill",
+          "linear-gradient(90deg, #232b3d 0%, #232b3d " + from + "%, " + col + " " + from + "%, " + col + " " + to + "%, #232b3d " + to + "%, #232b3d 100%)");
+      }
+      function applyShock() {
+        shock = parseInt(shockSlider.value, 10) / 100;
+        var pct = parseInt(shockSlider.value, 10);
+        paintSlider();
+        shockVal.textContent = (pct > 0 ? "+" : "") + pct + "%";
+        shockVal.className = "shock-val" + (pct < 0 ? " neg" : pct > 0 ? " pos" : "");
+        shockReset.classList.toggle("show", pct !== 0);
+        renderPosition();
+        var t = totals();
+        var nowLiquidatable = t.borUsd > 0 && t.hf < 1.0;
+        if (pct === 0) {
+          shockNote.textContent = "Drag to model a market move against your collateral and watch the health factor react. Below 1.0, the position can be liquidated.";
+        } else if (nowLiquidatable) {
+          shockNote.textContent = "At " + pct + "% the position is underwater. Liquidators can now collect — see the liquidation math in this panel.";
+          if (!wasLiquidatable) toast("Position liquidatable", "Health factor " + t.hf.toFixed(2) + " at a " + pct + "% collateral shock. ", true);
+        } else if (t.borUsd > 0) {
+          shockNote.textContent = "Scenario active: collateral prices " + (pct > 0 ? "up " : "down ") + Math.abs(pct) + "%. Health factor " + t.hf.toFixed(2) + " — still above 1.0.";
+        } else {
+          shockNote.textContent = "Scenario active: collateral prices " + (pct > 0 ? "up " : "down ") + Math.abs(pct) + "%. Supply and borrow to put a position at risk.";
+        }
+        wasLiquidatable = nowLiquidatable;
+      }
+      shockSlider.addEventListener("input", applyShock);
+      shockReset.addEventListener("click", function () { shockSlider.value = "0"; applyShock(); });
+
+      /* ---------------- Rate chart crosshair ---------------- */
+      (function () {
+        var chart = document.getElementById("rateChart");
+        if (!chart) return;
+        var g = document.getElementById("chGroup"), line = document.getElementById("chLine"),
+            dot = document.getElementById("chDot"), txt = document.getElementById("chTxt");
+        function yFor(r) { return 168 - (r / 4.2) * 144; }
+        chart.addEventListener("pointermove", function (evt) {
+          var rect = chart.getBoundingClientRect();
+          var x = (evt.clientX - rect.left) / rect.width * 460;
+          var u = (x - 44) / 396;
+          if (u < 0 || u > 1) { g.setAttribute("opacity", "0"); return; }
+          var rate = borrowRate(u);
+          var cx = 44 + u * 396, cy = yFor(rate);
+          line.setAttribute("x1", cx); line.setAttribute("x2", cx);
+          dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+          var anchor = "middle", tx = cx;
+          if (cx < 96) { anchor = "start"; tx = cx + 9; }
+          else if (cx > 364) { anchor = "end"; tx = cx - 9; }
+          txt.setAttribute("x", tx); txt.setAttribute("y", Math.max(14, cy - 11));
+          txt.setAttribute("text-anchor", anchor);
+          txt.textContent = (u * 100).toFixed(0) + "% util · " + (rate * 100).toFixed(1) + "% APY";
+          g.setAttribute("opacity", "1");
+        });
+        chart.addEventListener("pointerleave", function () { g.setAttribute("opacity", "0"); });
+      })();
+
+      /* ---------------- Faucet & wallet ---------------- */
+      function faucetClaim() {
+        var btn = document.getElementById("faucetBtn");
+        requireWallet().then(function () {
+          btn.disabled = true;
+          btn.textContent = "Claiming…";
+          var tokens = MARKETS.filter(function (m) { return m.sym !== "zkLTC"; });
+          var claimed = [], failed = [];
+          var chain = Promise.resolve();
+          tokens.forEach(function (m) {
+            chain = chain.then(function () {
+              return sendTx(m.underlying, SEL.faucet).then(function (hash) {
+                claimed.push(m.sym);
+                logActivity("Faucet claim · " + m.sym, "Test tokens minted to your wallet · LiteForge Testnet", hash);
+              }).catch(function (e) {
+                if (e && e.code === 4001) throw e;
+                failed.push(m.sym);
+              });
+            });
+          });
+          return chain.then(function () {
+            if (claimed.length) toast("Faucet claimed", claimed.join(", ") + " minted to your wallet." + (failed.length ? " " + failed.join(", ") + " still on cooldown (1h)." : ""));
+            else toast("Faucet on cooldown", "Each test token can be claimed once per hour per wallet.", true);
+            return refreshChain();
+          });
+        }).catch(function (e) {
+          if (e && e.code !== 4001 && e.message !== "no wallet") toast("Faucet failed", txError(e), true);
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "Faucet";
+        });
+      }
+      document.getElementById("faucetBtn").addEventListener("click", faucetClaim);
+      document.getElementById("walletBtn").addEventListener("click", function () {
+        if (account) {
+          toast("Wallet connected", account + " · LitVM LiteForge Testnet (Chain 4441).");
+          refreshChain();
+        } else {
+          connectWallet().catch(function () {});
+        }
+      });
+      if (hasWallet() && window.ethereum.on) {
+        window.ethereum.on("accountsChanged", function (accs) {
+          account = accs && accs[0] ? accs[0] : null;
+          setWalletUi();
+          refreshChain();
+        });
+        window.ethereum.on("chainChanged", function () { refreshChain(); });
+      }
+
+      /* ---------------- Render orchestration ---------------- */
+      function renderAll() {
+        renderStats();
+        renderPosition();
+        renderMarkets();
+        if (view === "detail") renderDetail();
+        if (view === "borrow") refreshBorrow();
+      }
+
+      window.addEventListener("resize", function () {
+        slideInd(filterSeg);
+        slideInd(document.getElementById("modeSeg"));
+      });
+
+      paintSlider();
+      renderMarketsHead();
+      renderAll();
+      refreshBorrow();
+      showView("markets");
+      requestAnimationFrame(function () { slideInd(filterSeg); });
+      refreshChain();
+      setInterval(refreshChain, 30000);
+      if (hasWallet()) {
+        window.ethereum.request({ method: "eth_accounts" }).then(function (accs) {
+          if (accs && accs[0]) { account = accs[0]; setWalletUi(); refreshChain(); }
+        }).catch(function () {});
+      }
+    </script>
+  </body>
+</html>
