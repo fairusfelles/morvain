@@ -1,6 +1,6 @@
 # Deploy runbook — LitVM testnet (LiteForge)
 
-> **Branding: TBD** ("LendingProtocol" placeholder).
+> **Leander** — name locked 16 Dec 2026. X handle registration deferred by owner decision; deploy first.
 > This runbook deploys to the **LitVM testnet only** (chain ID 4441). Test tokens have
 > no value. The deployer key never leaves your device: the script runs with an
 > encrypted Foundry keystore account.
@@ -40,7 +40,7 @@ total (measured on a local fork of the exact script):
 |---|---|---|
 | 1. Core deploys | 3 | `SimplePriceOracle`, `JumpRateModel`, `Comptroller` (+ set pause guardian = 1 more) |
 | 2. Token deploys | 4 | `WzkLTC`, `tUSD`, `tETH`, `tBTC` |
-| 3. Oracle prices | 4 | setPrice ×4 (zkLTC $100, tUSD $1, tETH $3,000, tBTC $100,000) |
+| 3. Oracle prices | 4 | setPrice ×4 (zkLTC $41.30, tUSD $1, tETH $1,371, tBTC $43,952 (16 Dec 2026 ~11:46 UTC snapshot)) |
 | 4. Market deploys | 4 | markets for zkLTC, tUSD, tETH, tBTC |
 | 5. Configuration | 12 | supportMarket ×4, setCollateralFactor ×4, setBorrowCap ×4 |
 | 6. Seeding (optional) | 12 | mint+approve+supply for tUSD/tETH/tBTC; wrap+approve+supply 5 zkLTC |

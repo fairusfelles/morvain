@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify every Morvain contract source on the LiteForge explorer (Blockscout).
+# Verify every Leander contract source on the LiteForge explorer (Blockscout).
 # Run AFTER the phone deploy finishes. Fill in the deployed addresses first:
 # the deploy page lists them at the end (screenshot them), or read them from
 # the factories:

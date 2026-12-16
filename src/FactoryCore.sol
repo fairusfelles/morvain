@@ -22,10 +22,10 @@ contract FactoryCore {
     uint256 internal constant KINK = 0.8e18;
 
     // Testnet starting prices (USD, 1e18-scaled; matches Deploy.s.sol).
-    uint256 internal constant PRICE_ZKLTC = 32e18;
+    uint256 internal constant PRICE_ZKLTC = 413e17;
     uint256 internal constant PRICE_USD = 1e18;
-    uint256 internal constant PRICE_ETH = 1_300e18;
-    uint256 internal constant PRICE_BTC = 43_000e18;
+    uint256 internal constant PRICE_ETH = 1_371e18;
+    uint256 internal constant PRICE_BTC = 43_952e18;
 
     address public immutable deployer;
     SimplePriceOracle public immutable oracle;

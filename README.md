@@ -1,7 +1,7 @@
-# LendingProtocol — Compound-style lending for LitVM testnet (LiteForge)
+# Leander — Compound-style lending for LitVM testnet (LiteForge)
 
-> **Branding: TBD.** "LendingProtocol" is a placeholder name; contract and file naming is
-> intentionally neutral until the final brand is chosen.
+> **Leander** — lending markets for zkLTC, tETH and tBTC against tUSD on LitVM LiteForge testnet.
+> Contract and file naming is intentionally neutral.
 >
 > ⚠️ **TESTNET ONLY.** This code targets the LitVM testnet (LiteForge, chain ID 4441) with
 > valueless test tokens and a manually-priced oracle. It has **not** had a professional
@@ -76,7 +76,7 @@ rate model quotes per-second rates.
 | Rate model jump multiplier | 400% APR per 100% excess utilization |
 | Rate model kink | 80% utilization (borrow APR at kink: 16.4%; at 100%: 96.4%) |
 | Oracle max staleness | 7 days |
-| Oracle starting prices | zkLTC $100 · tUSD $1 · tETH $3,000 · tBTC $100,000 |
+| Oracle starting prices | zkLTC $41.30 · tUSD $1 · tETH $1,371 · tBTC $43,952 (16 Dec 2026 snapshot) |
 
 Hard bounds enforced in code: collateral factor ≤ 90%, close factor 5–90%,
 liquidation incentive 1.00–1.50×, reserve factor ≤ 50%, borrow rate ≤ 1000% APR.

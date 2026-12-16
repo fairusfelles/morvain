@@ -1,4 +1,4 @@
-# Security review — LendingProtocol (branding TBD)
+# Security review — Leander
 
 > **Scope:** `src/` (Comptroller, Market, JumpRateModel, SimplePriceOracle, WzkLTC,
 > TestToken, interfaces) at the state deployed by `script/Deploy.s.sol`.
